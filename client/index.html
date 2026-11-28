@@ -409,14 +409,18 @@
               el.tagName === 'LINK' && /preload/.test(el.rel || '') && /\.js$/.test(el.href || '');
             if (failedScript || failedPreload) {
               var isRumBootstrap = el.getAttribute('data-lc-rum-bootstrap') === 'true';
+              /* The Novus by Pendo agent is a third-party script that content blockers often
+               * refuse. It is not one of this build's assets, so reloading cannot recover it. */
+              var isPendoAgent =
+                !!failedScript && /\/agent\/static\/[^/]+\/pendo\.js(?:[?#]|$)/.test(el.src);
               window.__lcRumPush('asset-load-error', {
                 tagName: el.tagName,
                 assetUrl: el.src || el.href,
-                optional: isRumBootstrap,
+                optional: isRumBootstrap || isPendoAgent,
               });
               /* Caught optional imports must not reload the app. Required lazy imports
                * recover at their own boundary; preload links only report diagnostics. */
-              if (isRumBootstrap || failedPreload) {
+              if (isRumBootstrap || isPendoAgent || failedPreload) {
                 return;
               }
               window.__lcRecoverStaleAssets();
