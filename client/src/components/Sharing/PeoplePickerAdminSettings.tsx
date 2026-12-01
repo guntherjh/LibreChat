@@ -26,7 +26,7 @@ const PeoplePickerAdminSettings = () => {
   });
 
   const trigger = (
-    <Button
+    <Button data-novus-id="chat-configure-people-picker-permissions"
       type="button"
       variant="outline"
       className="font-medium"

@@ -274,7 +274,7 @@ function OwnedLink({
             )}
 
             {data?.state === 'pending' && (
-              <Button
+              <Button data-novus-id="channel-link-link-a-channel-identity"
                 type="button"
                 size="lg"
                 className="w-full"

@@ -304,7 +304,7 @@ const EditMessage = ({
             >
               {localize('com_ui_cancel')}
             </Button>
-            <Button
+            <Button data-novus-id="chat-save-an-edited-message"
               ref={saveButtonRef}
               size="sm"
               variant="outline"
@@ -329,7 +329,7 @@ const EditMessage = ({
                 false for a tick after mount while the form's first validation pass
                 settles, and an answer's draft is never sent at all. */}
             {canRerun && (
-              <Button
+              <Button data-novus-id="chat-resubmit-an-edited-message"
                 ref={submitButtonRef}
                 size="sm"
                 variant="submit"

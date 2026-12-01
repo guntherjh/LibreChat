@@ -1014,7 +1014,7 @@ export default function ScheduleDialog({
           </form>
         }
         buttons={
-          <Button
+          <Button data-novus-id="chat-create-a-scheduled-chat"
             type="submit"
             form={FORM_ID}
             variant="submit"

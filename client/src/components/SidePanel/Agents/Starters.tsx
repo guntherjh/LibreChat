@@ -63,7 +63,7 @@ function StartersField({
           side="top"
           description={addLabel}
           render={
-            <Button
+            <Button data-novus-id="chat-add-a-conversation-starter-to-an-agent"
               type="button"
               variant="ghost"
               size="icon-sm"

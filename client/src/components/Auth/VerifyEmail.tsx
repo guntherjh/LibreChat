@@ -146,7 +146,7 @@ function RequestPasswordReset() {
             <p className="text-text-secondary mb-6 max-w-md px-4 text-center text-lg">
               {localize('com_auth_email_verification_confirm_description', { 0: email })}
             </p>
-            <Button type="button" onClick={handleConfirm}>
+            <Button data-novus-id="verify-email-confirm-email-address" type="button" onClick={handleConfirm}>
               {localize(
                 isEmailChange
                   ? 'com_auth_email_change_confirm'
