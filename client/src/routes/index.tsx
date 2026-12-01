@@ -15,6 +15,7 @@ import RouteErrorBoundary from './RouteErrorBoundary';
 import ChannelLinkRoute from './ChannelLinkRoute';
 import StartupLayout from './Layouts/Startup';
 import { codeSetupRoute } from './CodeSetup';
+import Identity from '~/lib/pendo/Identity';
 import LoginLayout from './Layouts/Login';
 import dashboardRoutes from './Dashboard';
 import WithRum from '~/lib/rum/WithRum';
@@ -25,6 +26,7 @@ import Root from './Root';
 const AuthLayout = () => (
   <AuthContextProvider>
     <WithRum>
+      <Identity />
       <Outlet />
     </WithRum>
   </AuthContextProvider>
