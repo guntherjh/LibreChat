@@ -67,7 +67,6 @@ export function identify(
     plugins: user.plugins,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
-    tokenCredits: balance?.tokenCredits,
     autoRefillEnabled: balance?.autoRefillEnabled,
   };
   /** Only multi-tenant deployments have an account to group visitors under. */

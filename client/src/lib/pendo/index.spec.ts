@@ -54,8 +54,8 @@ describe('pendo', () => {
       full_name: 'Ada',
       emailVerified: true,
       memoriesEnabled: true,
-      tokenCredits: 5,
     });
+    expect(options.visitor).not.toHaveProperty('tokenCredits');
   });
 
   it('groups a tenant user under the tenant account', () => {
