@@ -49,6 +49,7 @@ import {
 import { resetChatFilterSessionAtom } from '~/components/Conversations/chatFilters';
 import { TAuthConfig, TUserContext, TAuthContext, TResError } from '~/common';
 import { resetFacetsAtom } from '~/components/Conversations/facets';
+import { clear as clearPendo } from '~/lib/pendo';
 import { resetMCPStateAtom } from '~/store/mcp';
 import useTimeout from './useTimeout';
 import store from '~/store';
@@ -273,6 +274,7 @@ const AuthContextProvider = ({
     (redirect?: string) => {
       clearPostLoginRedirect();
       clearTwoFactorSetupToken();
+      clearPendo();
       if (redirect) {
         logoutRedirectRef.current = redirect;
       }

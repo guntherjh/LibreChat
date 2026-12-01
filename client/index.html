@@ -409,14 +409,19 @@
               el.tagName === 'LINK' && /preload/.test(el.rel || '') && /\.js$/.test(el.href || '');
             if (failedScript || failedPreload) {
               var isRumBootstrap = el.getAttribute('data-lc-rum-bootstrap') === 'true';
+              /* The Pendo agent is not part of the app bundle: a blocked or offline analytics
+               * script must not be mistaken for a stale deployment and reload the page. */
+              var isPendoAgent =
+                failedScript && /\/agent\/static\/[^/]+\/pendo\.js$/.test(el.src.split(/[?#]/, 1)[0]);
+              var isOptional = isRumBootstrap || Boolean(isPendoAgent);
               window.__lcRumPush('asset-load-error', {
                 tagName: el.tagName,
                 assetUrl: el.src || el.href,
-                optional: isRumBootstrap,
+                optional: isOptional,
               });
               /* Caught optional imports must not reload the app. Required lazy imports
                * recover at their own boundary; preload links only report diagnostics. */
-              if (isRumBootstrap || failedPreload) {
+              if (isOptional || failedPreload) {
                 return;
               }
               window.__lcRecoverStaleAssets();
@@ -436,6 +441,15 @@
           }
         });
       })();
+    </script>
+    <script>
+(function(apiKey){
+    (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track', 'trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
+    o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+    y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo-security.pendo-dev.com/agent/static/'+apiKey+'/pendo.js';
+    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+})('92f9f180-8543-4ce7-802c-60b5acfa40ea');
     </script>
     <script
       data-lc-rum-bootstrap="true"

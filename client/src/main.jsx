@@ -8,9 +8,12 @@ import './style.css';
 import './mobile.css';
 import { ApiErrorBoundaryProvider } from './hooks/ApiErrorBoundaryContext';
 import { clearTTSCache } from './utils/ttscache';
+import { initialize } from './lib/pendo';
 
 /** Read-aloud audio lives in memory now; drop what earlier versions persisted to disk. */
 void clearTTSCache();
+
+initialize();
 
 const container = document.getElementById('root');
 const root = createRoot(container);
