@@ -37,6 +37,7 @@ const {
   resolveMessagesPageSize,
   awaitPageSize,
   withMessageToolCallPreviews,
+  trackEvent,
 } = require('@librechat/api');
 const subagentThreadTaskStore = require('~/server/services/Endpoints/agents/subagentThreadStore');
 const { getAppConfig } = require('~/server/services/Config');
@@ -790,6 +791,15 @@ router.put(
         },
         { context: 'updateFeedback' },
       );
+
+      if (feedbackResult) {
+        trackEvent('Feedback recorded', req.user, {
+          rating: feedbackResult.data.rating,
+          tag: feedbackResult.data.tag,
+          has_text: Boolean(feedbackResult.data.text),
+          endpoint: updatedMessage.endpoint,
+        });
+      }
 
       // Best-effort: Assistants messages do not have deterministic AgentRun traces.
       if (!isAssistantsEndpoint(updatedMessage.endpoint)) {

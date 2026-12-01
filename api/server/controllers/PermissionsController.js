@@ -15,6 +15,7 @@ const {
   maskAgentInsightsBit,
   sanitizeInsightsPermissionPrincipals,
   validateInsightsPermissionUpdates,
+  trackEvent,
 } = require('@librechat/api');
 const {
   bulkUpdateResourcePermissions,
@@ -190,6 +191,12 @@ const updateResourcePermissions = async (req, res) => {
       },
     };
 
+    trackEvent('Access permissions updated', req.user, {
+      resource_type: resourceType,
+      granted_count: results.granted.length,
+      revoked_count: results.revoked.length,
+      is_public: isPublic,
+    });
     res.status(200).json(response);
   } catch (error) {
     logger.error('Error updating resource permissions:', error);

@@ -43,6 +43,7 @@ const {
   skillMessageFields,
   isTemporaryTurn,
   loadHistoryRows,
+  trackEvent,
 } = require('@librechat/api');
 const {
   Constants,
@@ -1372,6 +1373,15 @@ class BaseClient {
      *  that resolved empty (duplicate-key recovery that could not re-read the row) would
      *  otherwise announce a reply nobody can open. */
     const persistedReply = savedMessage != null && message.isCreatedByUser === false;
+    if (persistedReply) {
+      trackEvent('Response generated', req?.user ?? { id: user ?? this.user }, {
+        endpoint: options.endpoint,
+        model: message.model,
+        token_count: message.tokenCount,
+        is_edited: message.isEdited === true,
+        has_attachments: (message.attachments?.length ?? 0) > 0,
+      });
+    }
 
     if (this.skipSaveConvo) {
       /* The secondary response of an override pair persists its message but deliberately skips

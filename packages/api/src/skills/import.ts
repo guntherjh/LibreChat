@@ -50,6 +50,7 @@ import { DEFAULT_SKILL_IMPORT_LIMITS } from './limits';
 import { withSkillUploadIntent } from './intent';
 import { parseSkillMarkdown } from './parse';
 import { isBinaryBuffer } from './binary';
+import { trackEvent } from '~/pendo';
 
 const SKILL_MD = 'SKILL.md';
 
@@ -472,6 +473,11 @@ async function handleMarkdown(
     return res.status(500).json({ error: grant.error });
   }
 
+  trackEvent('Skill imported', req.user, {
+    skill_id: skill._id.toString(),
+    file_format: 'md',
+    file_count: 0,
+  });
   return res.status(201).json(skill);
 }
 
@@ -1305,6 +1311,11 @@ async function handleZip(
   // Re-read the skill to get the current version/fileCount (bumped by each upsertSkillFile)
   const refreshed = (await deps.getSkillById(skill._id)) ?? skill;
 
+  trackEvent('Skill imported', req.user, {
+    skill_id: skill._id.toString(),
+    file_format: path.extname(file.originalname).slice(1).toLowerCase(),
+    file_count: successCount,
+  });
   return res.status(201).json({
     ...refreshed,
     _importSummary: {

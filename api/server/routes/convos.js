@@ -53,6 +53,7 @@ const {
   GenerationJobManager,
   isStopConfirmed,
   withToolCallPreviews,
+  trackEvent,
 } = require('@librechat/api');
 const { logger } = require('@librechat/data-schemas');
 const { CacheKeys, EModelEndpoint } = require('librechat-data-provider');
@@ -600,6 +601,10 @@ router.delete('/', configMiddleware, async (req, res) => {
         () => deleteOwnerConversationPersistence(req.user.id, filter, tenantId, checkpointer),
         () => deleteOwnerConversationPersistence(req.user.id, filter, tenantId, checkpointer),
       );
+      trackEvent('Conversation deleted', req.user, {
+        scope: 'all',
+        deleted_count: fencedDeletion.result?.deletedCount,
+      });
       return res.status(201).json(fencedDeletion.result);
     }
     let deletedConversationIds = [
@@ -654,6 +659,13 @@ router.delete('/', configMiddleware, async (req, res) => {
       );
     }
     await checkpointDeletion?.acknowledge();
+    if (deletedConversationIds.length > 0) {
+      trackEvent('Conversation deleted', req.user, {
+        scope: 'single',
+        endpoint,
+        deleted_count: deletedConversationIds.length,
+      });
+    }
     res.status(201).json(dbResponse);
   } catch (error) {
     logger.error('Error clearing conversations', error);
@@ -680,6 +692,10 @@ router.delete('/all', configMiddleware, async (req, res) => {
     const dbResponse = fencedDeletion.result;
     await db.deleteToolCalls(req.user.id);
     await deleteAllSharedLinksWithCleanup(req.user.id);
+    trackEvent('Conversation deleted', req.user, {
+      scope: 'all',
+      deleted_count: dbResponse?.deletedCount,
+    });
     res.status(201).json(dbResponse);
   } catch (error) {
     logger.error('Error clearing conversations', error);
@@ -800,6 +816,10 @@ router.post(
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
       });
+      trackEvent('Conversations imported', req.user, {
+        file_type: req.file.mimetype,
+        file_size_bytes: req.file.size,
+      });
       res.status(201).json({ message: 'Conversation(s) imported successfully' });
     } catch (error) {
       if (isContentFilterError(error)) {
@@ -843,6 +863,12 @@ router.post('/fork', forkIpLimiter, forkUserLimiter, configMiddleware, async (re
         : { legacyPii: req.config.messageFilter.pii }),
     });
 
+    trackEvent('Conversation forked', req.user, {
+      option,
+      split_at_target: splitAtTarget === true,
+      exclude_files: excludeFiles === true,
+      message_count: result.messages?.length ?? 0,
+    });
     res.json(withToolCallPreviews(req, result));
   } catch (error) {
     if (isContentFilterError(error)) {
@@ -875,6 +901,9 @@ router.post(
         ...(req.config?.messageFilter?.pii == null
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
+      });
+      trackEvent('Conversation duplicated', req.user, {
+        message_count: result.messages?.length ?? 0,
       });
       res.status(201).json(withToolCallPreviews(req, result));
     } catch (error) {

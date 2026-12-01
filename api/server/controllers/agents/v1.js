@@ -56,6 +56,7 @@ const {
   authorizeAgentRestore,
   applySdkAgentBindingWrite,
   getSdkAgentWriteErrorStatus,
+  trackEvent,
 } = require('@librechat/api');
 const {
   Time,
@@ -941,6 +942,13 @@ const createAgentHandler = async (req, res) => {
       );
     }
 
+    trackEvent('Agent created', req.user, {
+      agent_id: agent.id,
+      provider: agent.provider,
+      model: agent.model,
+      tool_count: agent.tools?.length ?? 0,
+      category: agent.category,
+    });
     res.status(201).json(agent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1451,6 +1459,14 @@ const updateAgentHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    if (updatedAgent !== existingAgent) {
+      trackEvent('Agent updated', req.user, {
+        agent_id: id,
+        version: updatedAgent.version,
+        is_owner: editingOwnAgent,
+        tool_count: updatedAgent.tools?.length ?? 0,
+      });
+    }
     return res.json(presentedAgent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -2283,6 +2299,11 @@ const revertAgentVersionHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    trackEvent('Agent version restored', req.user, {
+      agent_id: id,
+      version_index: Number(version_index),
+      version_count: existingAgent.versions?.length ?? 0,
+    });
     return res.json(presentedAgent);
   } catch (error) {
     logger.error('[/agents/:id/revert] Error reverting Agent version', error);

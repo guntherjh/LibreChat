@@ -25,6 +25,7 @@ import type { GetProjectFiles } from './resources';
 import { toRuntimeFile, listChatProjectFileViews } from './resources';
 import { normalizeLimit, queryString } from '~/utils';
 import { isSameChatProjectTenant } from './context';
+import { trackEvent } from '~/pendo';
 
 const CHAT_PROJECT_CONFLICT = 'Project revision conflict';
 const PROJECT_NOT_FOUND = 'Project not found';
@@ -180,6 +181,11 @@ export function createProjectHandlers(deps: ProjectHandlerDependencies): {
         parsed.input,
         req.config?.projects,
       );
+      trackEvent('Project created', req.user, {
+        project_id: project._id?.toString(),
+        has_description: Boolean(parsed.input.description?.trim()),
+        has_instructions: Boolean(parsed.input.instructions),
+      });
       return res.status(201).json(project);
     } catch (error) {
       logger.error('[projects] Error creating project', error);
@@ -206,6 +212,9 @@ export function createProjectHandlers(deps: ProjectHandlerDependencies): {
       );
       if (!result) {
         return res.status(404).json({ error: CONVERSATION_NOT_FOUND });
+      }
+      if (projectId !== null) {
+        trackEvent('Chat assigned to project', req.user, { project_id: projectId });
       }
       return res.status(200).json(result);
     } catch (error) {
@@ -384,6 +393,10 @@ export function createProjectHandlers(deps: ProjectHandlerDependencies): {
       if (!project) {
         return res.status(404).json({ error: PROJECT_NOT_FOUND });
       }
+      trackEvent('Project file added', req.user, {
+        project_id: projectId,
+        file_count: project.file_ids?.length ?? 0,
+      });
       return res.status(200).json(project);
     } catch (error) {
       if (error instanceof Error && error.message === PROJECT_FILE_UNAVAILABLE) {
