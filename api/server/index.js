@@ -1,6 +1,15 @@
 require('../config/credentials');
 
 const telemetry = require('./telemetry');
+/* Pendo Agent Analytics: initialized after the OpenTelemetry setup in `./telemetry` so it attaches
+ * to that tracer provider, and before `@librechat/api` loads the LLM clients it patches. */
+const pendo = require('pendo-server-sdk');
+pendo.init({
+  apiKey: '92f9f180-8543-4ce7-802c-60b5acfa40ea',
+  agentId: 'KnBRAJjd2LjIzZ6IGpjbQHQDjJQ',
+  endpoint: 'https://app.pendo-security.pendo-dev.com',
+  autoPatch: true,
+});
 const fs = require('fs');
 const path = require('path');
 require('module-alias')({ base: path.resolve(__dirname, '..') });
@@ -130,6 +139,9 @@ configureFileConfigRegexEngine();
 
 /** Reject messageFilter PII patterns the RE2 runtime engine cannot compile, at config load. */
 configureMessageFilterRegexValidator();
+
+/** Flush buffered Pendo Agent Analytics events once the HTTP server has drained. */
+registerShutdownTask('pendo agent analytics', () => pendo.shutdown());
 
 const { PORT, HOST, ALLOW_SOCIAL_LOGIN, DISABLE_COMPRESSION, TRUST_PROXY } = process.env ?? {};
 

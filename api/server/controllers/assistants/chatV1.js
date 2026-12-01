@@ -1,5 +1,6 @@
 const { v4 } = require('uuid');
 const { sleep } = require('@librechat/agents');
+const { closeTurn } = require('pendo-server-sdk');
 const { logger } = require('@librechat/data-schemas');
 const {
   sendEvent,
@@ -811,6 +812,7 @@ const chatV1 = async (req, res) => {
     await handleError(error);
   } finally {
     await balanceReservations.release();
+    closeTurn(conversationId);
   }
 };
 
