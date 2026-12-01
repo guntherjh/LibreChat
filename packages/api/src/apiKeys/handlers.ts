@@ -6,6 +6,7 @@ import type { Types } from 'mongoose';
 import type { GetAppConfigOptions } from '~/app/service';
 import { getAppConfigOptionsFromUser } from '~/app/service';
 import { resolveRemoteIntegrations } from './grants';
+import { trackEvent } from '~/pendo';
 
 export interface ApiKeyHandlerDependencies {
   createAgentApiKey: (params: {
@@ -96,6 +97,10 @@ export function createApiKeyHandlers(deps: ApiKeyHandlerDependencies): {
         expiresAt: expiresAt ? new Date(expiresAt) : null,
       });
 
+      trackEvent('API key created', req.user, {
+        key_id: result.id,
+        has_expiration: result.expiresAt != null,
+      });
       res.status(201).json({
         id: result.id,
         name: result.name,
