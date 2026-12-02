@@ -8,6 +8,7 @@ const {
   codeEnvironmentStatusIpLimiter,
   codeEnvironmentStatusLimiter,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { SystemCapabilities, createBrowserSetupBackend } = require('@librechat/data-schemas');
 const { requireCapability } = require('~/server/middleware/roles/capabilities');
 const { getAppConfig, getCodeEnvironmentRegistry } = require('~/server/services/Config');
@@ -49,8 +50,11 @@ router.use(
 );
 router.use(requireJwtAuth);
 router.get('/', (req, res, next) => getHandlers().list(req, res, next));
-router.post('/pairings', codeEnvironmentPairingLimiter, (req, res, next) =>
-  getHandlers().pair(req, res, next),
+router.post(
+  '/pairings',
+  codeEnvironmentPairingLimiter,
+  trackOnSuccess('Code environment paired'),
+  (req, res, next) => getHandlers().pair(req, res, next),
 );
 router.post('/', requireCodeEnvironmentManage, (req, res, next) =>
   getHandlers().register(req, res, next),

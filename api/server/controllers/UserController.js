@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { logger, runAsSystem, tenantStorage } = require('@librechat/data-schemas');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   getNewS3URL,
   needsRefresh,
@@ -449,6 +450,7 @@ const deleteUserController = async (req, res) => {
     });
     await purgeAgentTriggerDeliveriesForUser(user.id);
     logger.info(`User deleted account. ID: ${user.id} Tenant: ${tenantId ?? 'none'}`);
+    trackEvent('Account deleted', user, { provider: user.provider });
     res.status(200).send({ message: 'User deleted' });
   } catch (err) {
     // The account survives this failed attempt, so its schedules must too: restore the
@@ -507,7 +509,9 @@ const deleteUserController = async (req, res) => {
 
 const verifyEmailController = async (req, res) => {
   try {
-    const verifyEmailService = await verifyEmail(req);
+    const verifyEmailService = await verifyEmail(req, {
+      onVerified: (user) => trackEvent('Email verified', user),
+    });
     if (verifyEmailService instanceof Error) {
       return res.status(400).json({ message: verifyEmailService.message });
     } else {
@@ -548,6 +552,9 @@ const requestEmailChangeController = async (req, res) => {
       emailEnabled: checkEmailConfig(),
       ip: req.ip,
     });
+    if (result.status === 200) {
+      trackEvent('Email change requested', req.user);
+    }
     return res.status(result.status).json({ message: result.message, code: result.code });
   } catch (error) {
     logger.error('[requestEmailChangeController]', error);

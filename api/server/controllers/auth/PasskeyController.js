@@ -1,11 +1,12 @@
 const { CacheKeys } = require('librechat-data-provider');
 const { createPasskeyHandlers, compareSecret } = require('@librechat/api');
+const { withTracking } = require('@librechat/api/pendo');
 const { checkBan } = require('~/server/middleware');
 const { getLogStores } = require('~/cache');
 const { getAppConfig } = require('~/server/services/Config/app');
 const db = require('~/models');
 
-module.exports = createPasskeyHandlers({
+const handlers = createPasskeyHandlers({
   checkBan,
   compare: compareSecret,
   getChallengeCache: () => getLogStores(CacheKeys.PASSKEY_CHALLENGE),
@@ -21,3 +22,8 @@ module.exports = createPasskeyHandlers({
   findPasskeyByCredentialId: db.findPasskeyByCredentialId,
   recordAuditEntry: db.recordAuditEntry,
 });
+
+module.exports = {
+  ...handlers,
+  registerPasskeyVerify: withTracking(handlers.registerPasskeyVerify, 'Passkey registered'),
+};

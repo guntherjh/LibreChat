@@ -4,6 +4,7 @@ const {
   createPromptHandlers,
   invalidateLinkedPrompt,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   CacheKeys,
   Permissions,
@@ -72,18 +73,30 @@ router.get(
 router.get('/all', configMiddleware, handlers.listAllPromptGroups);
 router.get('/groups', configMiddleware, handlers.listPromptGroups);
 
-router.post('/', checkPromptCreate, configMiddleware, handlers.createPromptGroup);
+const groupProperties = (req) => ({ group_id: req.params.groupId });
+
+router.post(
+  '/',
+  checkPromptCreate,
+  configMiddleware,
+  trackOnSuccess('Prompt created', {
+    properties: (req) => ({ prompt_type: req.body?.prompt?.type }),
+  }),
+  handlers.createPromptGroup,
+);
 router.post(
   '/groups/:groupId/prompts',
   checkPromptAccess,
   canAccessPromptGroupResource({ requiredPermission: PermissionBits.EDIT }),
   configMiddleware,
+  trackOnSuccess('Prompt version saved', { properties: groupProperties }),
   handlers.savePrompt,
 );
 router.post(
   '/groups/:groupId/use',
   promptUsageLimiter,
   canAccessPromptGroupResource({ requiredPermission: PermissionBits.VIEW }),
+  trackOnSuccess('Prompt used', { properties: groupProperties }),
   handlers.recordPromptUsage,
 );
 

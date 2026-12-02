@@ -9,6 +9,7 @@ const {
   projectStoredMemories,
   createMemoryManagementHandlers,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   PermissionTypes,
   PermissionBits,
@@ -252,6 +253,10 @@ router.post('/', createMemoryMiddleware, async (req, res) => {
     const updatedMemories = await getUserMemories({ userId: req.user.id, agentId });
     const newMemory = updatedMemories.find((m) => m.key === key.trim());
 
+    trackEvent('Memory saved', req.user, {
+      agent_scoped: agentId != null,
+      token_count: tokenCount,
+    });
     res.status(201).json({ created: true, memory: newMemory });
   } catch (error) {
     if (error.message && error.message.includes('already exists')) {

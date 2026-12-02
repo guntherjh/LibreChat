@@ -1,5 +1,6 @@
 const cookies = require('cookie');
 const { logger, runAsSystem, tenantStorage } = require('@librechat/data-schemas');
+const { trackEvent, withTracking } = require('@librechat/api/pendo');
 const {
   math,
   isEnabled,
@@ -68,6 +69,12 @@ const registrationController = async (req, res) => {
   try {
     const response = await registerUser(req.body);
     const { status, message } = response;
+    if (response.userCreated === true) {
+      trackEvent('Account created', response.user, {
+        provider: 'local',
+        invited: req.invite?.token != null,
+      });
+    }
     /** Consume the invite only once the account exists. `registerUser` returns the same
      * 200 whether it created a user or found the email already in use, so the decision
      * rests on `userCreated` rather than the status. A failure to delete leaves a
@@ -187,7 +194,9 @@ const withOpenIDResponseDelivery = createOpenIDResponseDelivery({
 
 const resetPasswordRequestController = async (req, res) => {
   try {
-    const resetService = await requestPasswordReset(req);
+    const resetService = await requestPasswordReset(req, {
+      onSent: (user) => trackEvent('Password reset email sent', user),
+    });
     if (resetService instanceof Error) {
       return res.status(400).json(resetService);
     } else {
@@ -199,13 +208,17 @@ const resetPasswordRequestController = async (req, res) => {
   }
 };
 
-const resetPasswordController = createResetPasswordController({
-  resetPassword,
-  deleteAllUserSessions,
-  deletePasskeysByUser,
-  awaitAuthUserDocEviction,
-  updateUser,
-});
+const resetPasswordController = withTracking(
+  createResetPasswordController({
+    resetPassword,
+    deleteAllUserSessions,
+    deletePasskeysByUser,
+    awaitAuthUserDocEviction,
+    updateUser,
+  }),
+  'Password reset completed',
+  { user: (req) => ({ id: req.body?.userId }) },
+);
 
 const refreshLocalSession = createLocalRefreshHandler({
   userProjection: AUTH_REFRESH_USER_PROJECTION,

@@ -4,6 +4,7 @@ const {
   clearEnrollmentNonces,
   createOptInTwoFactorConfirmation,
 } = require('@librechat/api');
+const { withTracking } = require('@librechat/api/pendo');
 const {
   verifyOTPOrBackupCode,
   generateBackupCodes,
@@ -109,17 +110,20 @@ const verify2FA = async (req, res) => {
 /**
  * Confirm and enable 2FA after a successful verification.
  */
-const confirm2FA = createOptInTwoFactorConfirmation({
-  getUserById,
-  getTOTPSecret,
-  verifyTOTP,
-  updateUser,
-  findSession,
-  deleteAllUserSessions,
-  awaitAuthUserDocEviction,
-  clearCloudFrontCookies,
-  setAuthTokens,
-});
+const confirm2FA = withTracking(
+  createOptInTwoFactorConfirmation({
+    getUserById,
+    getTOTPSecret,
+    verifyTOTP,
+    updateUser,
+    findSession,
+    deleteAllUserSessions,
+    awaitAuthUserDocEviction,
+    clearCloudFrontCookies,
+    setAuthTokens,
+  }),
+  'Two-factor authentication enabled',
+);
 
 /**
  * Disable 2FA by clearing the stored secret and backup codes.

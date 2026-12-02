@@ -54,6 +54,7 @@ const {
   isStopConfirmed,
   withToolCallPreviews,
 } = require('@librechat/api');
+const { trackEvent, trackOnSuccess } = require('@librechat/api/pendo');
 const { logger } = require('@librechat/data-schemas');
 const { CacheKeys, EModelEndpoint } = require('librechat-data-provider');
 const {
@@ -654,6 +655,7 @@ router.delete('/', configMiddleware, async (req, res) => {
       );
     }
     await checkpointDeletion?.acknowledge();
+    trackEvent('Conversation deleted', req.user, { endpoint });
     res.status(201).json(dbResponse);
   } catch (error) {
     logger.error('Error clearing conversations', error);
@@ -680,6 +682,7 @@ router.delete('/all', configMiddleware, async (req, res) => {
     const dbResponse = fencedDeletion.result;
     await db.deleteToolCalls(req.user.id);
     await deleteAllSharedLinksWithCleanup(req.user.id);
+    trackEvent('All conversations cleared', req.user);
     res.status(201).json(dbResponse);
   } catch (error) {
     logger.error('Error clearing conversations', error);
@@ -696,7 +699,15 @@ router.delete('/all', configMiddleware, async (req, res) => {
  * @param {boolean} req.body.arg.isArchived - Whether to archive (true) or unarchive (false).
  * @returns {object} 200 - The updated conversation object.
  */
-router.post('/archive', configMiddleware, validateConvoAccess, archiveHandler);
+router.post(
+  '/archive',
+  configMiddleware,
+  validateConvoAccess,
+  trackOnSuccess('Conversation archived', {
+    properties: (req) => ({ is_archived: req.body?.arg?.isArchived === true }),
+  }),
+  archiveHandler,
+);
 
 /**
  * Archives every conversation currently visible to the user.
@@ -727,6 +738,7 @@ router.post('/pin', validateConvoAccess, async (req, res) => {
       return res.status(404).json({ error: 'Conversation not found' });
     }
 
+    trackEvent('Conversation pinned', req.user, { pinned });
     res.status(200).json(dbResponse);
   } catch (error) {
     logger.error('Error pinning conversation', error);
@@ -742,6 +754,7 @@ router.post(
   '/update',
   validateConvoAccess,
   configMiddleware,
+  trackOnSuccess('Conversation renamed'),
   createRenameConversationHandler({
     saveConvo: db.saveConvo,
     getConvo: db.getConvo,
@@ -800,6 +813,7 @@ router.post(
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
       });
+      trackEvent('Conversations imported', req.user, { file_type: req.file.mimetype });
       res.status(201).json({ message: 'Conversation(s) imported successfully' });
     } catch (error) {
       if (isContentFilterError(error)) {
@@ -843,6 +857,11 @@ router.post('/fork', forkIpLimiter, forkUserLimiter, configMiddleware, async (re
         : { legacyPii: req.config.messageFilter.pii }),
     });
 
+    trackEvent('Conversation forked', req.user, {
+      option,
+      split_at_target: splitAtTarget === true,
+      exclude_files: excludeFiles === true,
+    });
     res.json(withToolCallPreviews(req, result));
   } catch (error) {
     if (isContentFilterError(error)) {
@@ -876,6 +895,7 @@ router.post(
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
       });
+      trackEvent('Conversation duplicated', req.user);
       res.status(201).json(withToolCallPreviews(req, result));
     } catch (error) {
       if (isContentFilterError(error)) {

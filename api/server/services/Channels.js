@@ -15,6 +15,7 @@ const {
   createChannelSummaryService,
   createChannelSummaryTraceResolver,
 } = require('@librechat/api');
+const { withTracking } = require('@librechat/api/pendo');
 const {
   logger,
   createResponseStorage,
@@ -127,6 +128,13 @@ module.exports = {
   authorizeChannelResponseKeyRequest: responseCredentials.authorizeRequest,
   authorizeChannelResponseKeySource: responseCredentials.authorizeSource,
   ...handlers,
+  create: withTracking(handlers.create, 'Agent channel created', {
+    properties: (req) => ({
+      agent_id: req.params.agentId,
+      channel_type: 'slack',
+      credential_mode: req.body?.credentialMode,
+    }),
+  }),
   runs,
   identityHandlers,
   feedbackHandlers: feedback.handlers,

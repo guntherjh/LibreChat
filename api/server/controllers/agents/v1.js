@@ -3,6 +3,7 @@ const { load } = require('js-yaml');
 const fs = require('fs').promises;
 const { nanoid } = require('nanoid');
 const { logger } = require('@librechat/data-schemas');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   refreshS3Url,
   splitMCPToolKey,
@@ -117,6 +118,13 @@ const getSafeModelParameters = (modelParameters) => {
   return typeof useResponsesApi === 'boolean' ? { useResponsesApi } : {};
 };
 const hasEditBit = (permission) => (permission & PermissionBits.EDIT) === PermissionBits.EDIT;
+/** Pendo track event properties shared by the agent lifecycle events. */
+const agentProperties = (agent) => ({
+  agent_id: agent?.id,
+  provider: agent?.provider,
+  model: agent?.model,
+  tool_count: Array.isArray(agent?.tools) ? agent.tools.length : 0,
+});
 
 const blockFilteredActionContent = (req, res, actions) => {
   const filters = req.config?.filters;
@@ -941,6 +949,7 @@ const createAgentHandler = async (req, res) => {
       );
     }
 
+    trackEvent('Agent created', req.user, agentProperties(agent));
     res.status(201).json(agent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1451,6 +1460,7 @@ const updateAgentHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    trackEvent('Agent updated', req.user, agentProperties(updatedAgent));
     return res.json(presentedAgent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1758,6 +1768,10 @@ const duplicateAgentHandler = async (req, res) => {
       agent: newAgent,
     });
 
+    trackEvent('Agent duplicated', req.user, {
+      ...agentProperties(newAgent),
+      source_agent_id: req.params.id,
+    });
     return res.status(201).json({
       agent: presentedAgent,
       actions: newActionsList,
@@ -1787,6 +1801,7 @@ const deleteAgentHandler = async (req, res) => {
       return res.status(404).json({ error: 'Agent not found' });
     }
     await db.deleteAgent({ id });
+    trackEvent('Agent deleted', req.user, { agent_id: id });
     return res.json({ message: 'Agent deleted' });
   } catch (error) {
     logger.error('[/Agents/:id] Error deleting Agent', error);

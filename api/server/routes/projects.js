@@ -1,5 +1,6 @@
 const express = require('express');
 const { createProjectHandlers } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { configMiddleware, requireJwtAuth } = require('~/server/middleware');
 const db = require('~/models');
 
@@ -16,16 +17,35 @@ const handlers = createProjectHandlers({
   getProjectFiles: db.getProjectFiles,
   getAvailableProjectFiles: db.getAvailableProjectFiles,
 });
+const projectProperties = (req) => ({ project_id: req.params.projectId });
+
 router.use(requireJwtAuth);
 router.get('/', handlers.listProjects);
-router.post('/', configMiddleware, handlers.createProject);
-router.put('/conversations/:conversationId', handlers.assignConversationToProject);
+router.post('/', configMiddleware, trackOnSuccess('Project created'), handlers.createProject);
+router.put(
+  '/conversations/:conversationId',
+  trackOnSuccess('Chat added to project', {
+    /** A null `projectId` moves the chat out of its project instead. */
+    when: (req) => req.body?.projectId != null,
+    properties: (req) => ({ project_id: req.body.projectId }),
+  }),
+  handlers.assignConversationToProject,
+);
 router.get('/:projectId/files/available', handlers.listAvailableProjectFiles);
 router.get('/:projectId/files', handlers.listProjectFiles);
-router.post('/:projectId/files', configMiddleware, handlers.addProjectFile);
+router.post(
+  '/:projectId/files',
+  configMiddleware,
+  trackOnSuccess('File added to project', { properties: projectProperties }),
+  handlers.addProjectFile,
+);
 router.delete('/:projectId/files/:fileId', handlers.removeProjectFile);
 router.get('/:projectId', handlers.getProject);
 router.patch('/:projectId', configMiddleware, handlers.updateProject);
-router.delete('/:projectId', handlers.deleteProject);
+router.delete(
+  '/:projectId',
+  trackOnSuccess('Project deleted', { properties: projectProperties }),
+  handlers.deleteProject,
+);
 
 module.exports = router;

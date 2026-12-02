@@ -10,8 +10,15 @@ const {
   GenerationJobManager,
   getSafeErrorMetadata,
   validateChatMessageIds,
+  isScheduleFireRequest,
 } = require('@librechat/api');
-const { PermissionTypes, Permissions, PermissionBits } = require('librechat-data-provider');
+const { trackOnSuccess } = require('@librechat/api/pendo');
+const {
+  Constants,
+  PermissionTypes,
+  Permissions,
+  PermissionBits,
+} = require('librechat-data-provider');
 const {
   moderateText,
   // validateModel,
@@ -66,6 +73,17 @@ const controller = async (req, res, next) => {
   await AgentController(req, res, next, initializeClient, addTitle);
 };
 
+/** Only a fresh generation answers `started`; deduplicated retries answer `resumed` or `settled`. */
+const trackSubmission = trackOnSuccess('Chat message submitted', {
+  when: (req, body) => body?.status === 'started' && !isScheduleFireRequest(req),
+  properties: (req) => ({
+    endpoint: req.body?.endpoint,
+    is_new_conversation:
+      !req.body?.conversationId || req.body.conversationId === Constants.NEW_CONVO,
+    has_files: Array.isArray(req.body?.files) && req.body.files.length > 0,
+  }),
+});
+
 const resumeController = async (req, res, next) => {
   await ResumeController(req, res, next, initializeClient, addTitle);
 };
@@ -89,7 +107,7 @@ router.post('/resume', resumeController);
  * @param {express.Response} res - The response object, used to send back a response.
  * @returns {void}
  */
-router.post('/', controller);
+router.post('/', trackSubmission, controller);
 
 /**
  * @route POST /:endpoint (ephemeral agents)
@@ -99,6 +117,6 @@ router.post('/', controller);
  * @param {express.Response} res - The response object, used to send back a response.
  * @returns {void}
  */
-router.post('/:endpoint', controller);
+router.post('/:endpoint', trackSubmission, controller);
 
 module.exports = router;

@@ -1,4 +1,5 @@
 const { createEnrollmentControllers, clearCloudFrontCookies } = require('@librechat/api');
+const { withTracking } = require('@librechat/api/pendo');
 const {
   verifyTOTP,
   getTOTPSecret,
@@ -16,7 +17,7 @@ const {
   awaitAuthUserDocEviction,
 } = require('~/models');
 
-module.exports = createEnrollmentControllers({
+const controllers = createEnrollmentControllers({
   getUserById,
   getTOTPSecret,
   verifyTOTP,
@@ -31,3 +32,15 @@ module.exports = createEnrollmentControllers({
   setAuthTokens,
   clearCloudFrontCookies,
 });
+
+module.exports = {
+  ...controllers,
+  verify2FAWithTempToken: withTracking(
+    controllers.verify2FAWithTempToken,
+    'Two-factor sign-in verified',
+    {
+      user: (_req, body) => body?.user,
+      properties: (req) => ({ method: req.body?.token ? 'totp' : 'backup_code' }),
+    },
+  ),
+};

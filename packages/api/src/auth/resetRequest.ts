@@ -10,6 +10,8 @@ interface PasswordResetRecipient {
   email: string;
   name?: string;
   username?: string;
+  role?: string;
+  tenantId?: string;
 }
 
 interface ResetTokenQuery {
@@ -44,12 +46,14 @@ export interface PasswordResetRequestInput {
   emailEnabled: boolean;
   clientUrl: string;
   appName: string;
+  /** Runs after the reset link is delivered; never part of the public response. */
+  onSent?: (user: PasswordResetRecipient) => void;
 }
 
 /** The public response never carries recovery credentials, even if delivery fails. */
 export async function issuePasswordReset(
   deps: PasswordResetRequestDeps,
-  { user, emailEnabled, clientUrl, appName }: PasswordResetRequestInput,
+  { user, emailEnabled, clientUrl, appName, onSent }: PasswordResetRequestInput,
 ): Promise<{ message: string }> {
   if (!emailEnabled || !user) {
     return { message: PASSWORD_RESET_REQUEST_MESSAGE };
@@ -97,5 +101,6 @@ export async function issuePasswordReset(
   }
 
   logger.info(`[requestPasswordReset] Link emailed. [User ID: ${user._id}]`);
+  onSent?.(user);
   return { message: PASSWORD_RESET_REQUEST_MESSAGE };
 }
