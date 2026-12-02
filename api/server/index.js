@@ -1,6 +1,17 @@
 require('../config/credentials');
 
 const telemetry = require('./telemetry');
+const pendo = require('pendo-server-sdk');
+
+/** Pendo Agent Analytics starts after the OpenTelemetry setup so it attaches to that tracer
+ *  provider, and before any agent module loads so the LLM client patches reach them. */
+pendo.init({
+  apiKey: 'aeeb6cd6-b8ee-46b6-b9f5-284f690944bf',
+  agentId: 'Ryt133fHHh9NV3-EnBgd1YAe_xI',
+  endpoint: 'https://app.pendo-security.pendo-dev.com',
+  autoPatch: true,
+});
+
 const fs = require('fs');
 const path = require('path');
 require('module-alias')({ base: path.resolve(__dirname, '..') });
@@ -124,6 +135,10 @@ const { getAppConfig, rederiveEndpoints, loadCustomConfig } = require('./service
 const staticCache = require('./utils/staticCache');
 const noIndex = require('./middleware/noIndex');
 const agentEventMethods = require('~/models');
+
+/** Flush buffered Pendo Agent Analytics events on SIGINT and SIGTERM, before the generation
+ *  streams are gone and before the OpenTelemetry exporters close. */
+registerShutdownTask('pendo agent analytics', () => pendo.shutdown(), { priority: -50 });
 
 /** Route admin file-config MIME patterns through a linear-time engine (ReDoS-safe) on upload. */
 configureFileConfigRegexEngine();
