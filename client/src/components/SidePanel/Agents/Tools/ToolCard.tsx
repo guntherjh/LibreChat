@@ -121,7 +121,7 @@ function ToolCardImpl({
           : 'border-border-light hover:border-border-medium hover:bg-surface-tertiary bg-transparent hover:shadow-xs',
       )}
     >
-      <button
+      <button data-novus-id="global-toggle-tool-on-agent"
         type="button"
         onClick={() => onToggle(item)}
         aria-pressed={selected}

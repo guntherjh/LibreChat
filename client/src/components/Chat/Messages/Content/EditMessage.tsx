@@ -329,7 +329,7 @@ const EditMessage = ({
                 false for a tick after mount while the form's first validation pass
                 settles, and an answer's draft is never sent at all. */}
             {canRerun && (
-              <Button
+              <Button data-novus-id="chat-save-and-resubmit-edited-message"
                 ref={submitButtonRef}
                 size="sm"
                 variant="submit"

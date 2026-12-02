@@ -95,7 +95,7 @@ export default function SchedulePanel() {
               description={localize('com_ui_schedule_new')}
               side="bottom"
               render={
-                <Button
+                <Button data-novus-id="global-open-new-schedule-dialog"
                   variant="ghost"
                   size="icon"
                   className="size-8 shrink-0"

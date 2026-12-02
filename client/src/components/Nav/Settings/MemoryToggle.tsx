@@ -37,7 +37,7 @@ export default function MemoryToggle() {
           {localize('com_ui_reference_saved_memories_description')}
         </div>
       </div>
-      <Switch
+      <Switch data-novus-id="global-toggle-reference-saved-memories-setting"
         checked={referenceSavedMemories}
         onCheckedChange={onToggle}
         disabled={mutation.isLoading}

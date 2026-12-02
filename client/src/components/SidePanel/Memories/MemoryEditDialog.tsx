@@ -234,7 +234,7 @@ export default function MemoryEditDialog({
         }
         buttons={
           hasUpdateAccess ? (
-            <Button
+            <Button data-novus-id="global-save-memory-edit"
               type="button"
               variant="submit"
               onClick={handleSave}

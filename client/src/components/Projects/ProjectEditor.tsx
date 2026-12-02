@@ -244,7 +244,7 @@ export default function ProjectEditor({
         </div>
       </div>
       <div className={cn('flex min-w-0 justify-end', isWorkspace ? 'gap-2' : 'gap-4 pt-2')}>
-        <Button
+        <Button data-novus-id="global-cancel-project-edit"
           type="button"
           variant="outline"
           size={buttonSize}
@@ -253,7 +253,7 @@ export default function ProjectEditor({
         >
           {localize('com_ui_cancel')}
         </Button>
-        <Button
+        <Button data-novus-id="global-save-project-details"
           type="submit"
           variant="submit"
           size={buttonSize}

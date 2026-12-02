@@ -67,7 +67,7 @@ export default function PastedTextDialog({
           <OGDialogClose asChild>
             <Button variant="outline">{localize('com_ui_cancel')}</Button>
           </OGDialogClose>
-          <Button variant="default" disabled={isEmpty} onClick={() => onSave(text)}>
+          <Button data-novus-id="chat-save-pasted-text-edit" variant="default" disabled={isEmpty} onClick={() => onSave(text)}>
             {localize('com_ui_save')}
           </Button>
         </div>

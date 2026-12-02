@@ -63,7 +63,7 @@ function StartersField({
           side="top"
           description={addLabel}
           render={
-            <Button
+            <Button data-novus-id="global-add-conversation-starter"
               type="button"
               variant="ghost"
               size="icon-sm"
@@ -95,7 +95,7 @@ function StartersField({
               side="top"
               description={localize('com_ui_delete')}
               render={
-                <Button
+                <Button data-novus-id="global-remove-conversation-starter"
                   type="button"
                   variant="ghost"
                   size="icon-sm"

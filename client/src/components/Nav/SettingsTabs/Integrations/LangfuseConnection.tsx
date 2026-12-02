@@ -589,7 +589,7 @@ export default function LangfuseConnection() {
 
           <div className="flex min-h-9 items-center justify-end gap-2">
             {isEditing ? (
-              <Button variant="submit" disabled={!canSubmit || busy} onClick={handleSave}>
+              <Button data-novus-id="global-save-langfuse-connection" variant="submit" disabled={!canSubmit || busy} onClick={handleSave}>
                 {testMutation.isLoading ? (
                   <span className="flex items-center gap-2">
                     <Spinner className="h-4 w-4" />
@@ -629,7 +629,7 @@ export default function LangfuseConnection() {
                 {localize('com_ui_langfuse_prompt_sync_description')}
               </span>
             </div>
-            <Switch
+            <Switch data-novus-id="global-toggle-langfuse-prompt-sync"
               checked={connectionStatus.promptSync.enabled}
               onCheckedChange={handlePromptSyncChange}
               disabled={isSavingStatus || syncPromptsMutation.isLoading}
@@ -655,7 +655,7 @@ export default function LangfuseConnection() {
                   )}
                 </Button>
               )}
-              <Button
+              <Button data-novus-id="global-browse-langfuse-prompts"
                 variant="outline"
                 size="sm"
                 disabled={busy}

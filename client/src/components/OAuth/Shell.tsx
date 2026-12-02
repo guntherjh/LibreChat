@@ -43,7 +43,7 @@ export default function Shell({ icon: Icon, tone, title, children }: ShellProps)
             {title}
           </h1>
           {children}
-          <Button variant="outline" className="mt-6 w-full" onClick={() => window.close()}>
+          <Button data-novus-id="global-close-oauth-result-window" variant="outline" className="mt-6 w-full" onClick={() => window.close()}>
             {localize('com_ui_close_window')}
           </Button>
         </section>

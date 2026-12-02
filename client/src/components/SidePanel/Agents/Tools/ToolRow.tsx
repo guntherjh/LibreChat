@@ -102,7 +102,7 @@ function ToolRowImpl({ item, onInfo, onRemove }: Props) {
         <TooltipAnchor
           description={localize('com_ui_tools_remove')}
           render={
-            <Button
+            <Button data-novus-id="global-remove-tool-from-agent"
               variant="ghost"
               size="icon-xs"
               onClick={() => onRemove(item)}

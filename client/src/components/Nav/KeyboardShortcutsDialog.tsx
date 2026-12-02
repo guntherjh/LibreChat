@@ -173,7 +173,7 @@ function ShortcutRow({
       </span>
       <div className="flex items-center gap-2">
         {info.isCustom && (
-          <button
+          <button data-novus-id="global-reset-a-keyboard-shortcut"
             type="button"
             disabled={disabled}
             onClick={() => resetBinding(info.id)}
@@ -402,7 +402,7 @@ function KeyboardShortcutsDialog() {
               {localize('com_shortcut_enable_all_hint')}
             </p>
           </div>
-          <Switch
+          <Switch data-novus-id="global-toggle-all-keyboard-shortcuts"
             id={enableSwitchId}
             checked={enabled}
             onCheckedChange={(value) => {
@@ -470,7 +470,7 @@ function KeyboardShortcutsDialog() {
 
         {hasAnyCustom && (
           <footer className="border-border-light flex shrink-0 justify-end border-t px-7 py-3">
-            <button
+            <button data-novus-id="global-reset-all-keyboard-shortcuts"
               type="button"
               onClick={resetAll}
               className="text-text-secondary hover:text-text-primary focus-visible:ring-text-primary text-xs leading-normal transition-colors focus-visible:ring-2 focus-visible:outline-hidden"

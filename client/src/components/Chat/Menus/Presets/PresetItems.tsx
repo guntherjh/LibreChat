@@ -316,7 +316,7 @@ const PresetItems: FC<{
                             description={localize('com_ui_delete')}
                             aria-label={localize('com_ui_delete')}
                             render={
-                              <Button
+                              <Button data-novus-id="chat-delete-a-preset"
                                 variant="ghost"
                                 shape="round"
                                 className="text-text-tertiary focus:text-text-primary m-0 h-full p-2"

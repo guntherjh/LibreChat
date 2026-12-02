@@ -122,7 +122,7 @@ function OwnedLink({
       {policyError && (
         <div className="mx-auto flex max-w-lg flex-col items-start gap-3 p-6">
           <Alert variant="error">{localize('com_ui_channel_link_error')}</Alert>
-          <Button
+          <Button data-novus-id="slack-account-link-retry-channel-link-policy-load"
             type="button"
             variant="outline"
             disabled={config.isFetching || terms.isFetching}

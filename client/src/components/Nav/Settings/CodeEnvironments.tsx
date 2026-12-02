@@ -273,7 +273,7 @@ export default function CodeEnvironments() {
       >
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor={nameId}>{localize('com_ui_name')}</Label>
-          <Input
+          <Input data-novus-id="global-enter-code-environment-name"
             id={nameId}
             value={name}
             maxLength={100}

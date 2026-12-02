@@ -167,7 +167,7 @@ function Fork({
           <TooltipAnchor
             description={localize('com_ui_fork_open_menu')}
             render={
-              <Button
+              <Button data-novus-id="chat-fork-conversation-from-message"
                 variant={isLast ? 'message-hover' : 'message-hover-reveal'}
                 data-hover-active={isActive || undefined}
                 onClick={(e) => {
@@ -296,7 +296,7 @@ function Fork({
               onToggle={setRemember}
               label={localize('com_ui_fork_remember')}
             />
-            <Button type="submit" variant="submit">
+            <Button data-novus-id="chat-confirm-fork" type="submit" variant="submit">
               <GitFork className="size-4" aria-hidden="true" />
               {localize('com_ui_fork')}
             </Button>

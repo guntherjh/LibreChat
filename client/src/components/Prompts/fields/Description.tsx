@@ -57,7 +57,7 @@ const Description = ({
         <Info className="icon-sm shrink-0" aria-hidden="true" />
         {/* The wrapper reserves the counter's side so it follows the inline end; <Input> owns its own padding. */}
         <div className="relative min-w-0 flex-1 pe-11">
-          <Input
+          <Input data-novus-id="prompt-edit-prompt-description"
             type="text"
             id={descriptionId}
             tabIndex={tabIndex}

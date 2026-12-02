@@ -230,7 +230,7 @@ export function RecorderInfo({
           >
             {localize('com_shortcut_recorder_try_again')}
           </button>
-          <button
+          <button data-novus-id="global-save-shortcut-replacing-conflict"
             type="button"
             onClick={() => onSaveReplacing(conflict.binding, conflict.conflictId)}
             className="bg-surface-tertiary text-text-primary hover:bg-surface-active-alt rounded-md px-2 py-0.5 font-medium whitespace-nowrap transition-colors"
@@ -254,7 +254,7 @@ export function RecorderInfo({
           ? localize('com_shortcut_recorder_needs_modifier')
           : localize('com_shortcut_recorder_hint')}
       </span>
-      <button
+      <button data-novus-id="global-cancel-shortcut-recording"
         type="button"
         onClick={onCancel}
         aria-label={localize('com_ui_cancel')}

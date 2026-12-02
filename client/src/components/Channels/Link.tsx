@@ -274,7 +274,7 @@ function OwnedLink({
             )}
 
             {data?.state === 'pending' && (
-              <Button
+              <Button data-novus-id="slack-account-link-accept-slack-account-link"
                 type="button"
                 size="lg"
                 className="w-full"
@@ -295,7 +295,7 @@ function OwnedLink({
             )}
             {canReturnToSlack && (
               <Button asChild size="lg" className="w-full">
-                <a href={`slack://open?team=${encodeURIComponent(data.identity.teamId)}`}>
+                <a data-novus-id="slack-account-link-open-slack-after-linking" href={`slack://open?team=${encodeURIComponent(data.identity.teamId)}`}>
                   {localize('com_ui_channel_link_open_slack')}
                   <ExternalLink className="size-4" aria-hidden="true" />
                 </a>
@@ -303,11 +303,11 @@ function OwnedLink({
             )}
             {unusable && (
               <Button asChild size="lg" variant="outline" className="w-full">
-                <a href={withBasePath('/')}>{localize('com_ui_channel_link_go_home')}</a>
+                <a data-novus-id="slack-account-link-go-home-from-slack-link" href={withBasePath('/')}>{localize('com_ui_channel_link_go_home')}</a>
               </Button>
             )}
             {retryable && (
-              <Button
+              <Button data-novus-id="slack-account-link-retry-slack-link"
                 type="button"
                 variant="outline"
                 className="w-full"

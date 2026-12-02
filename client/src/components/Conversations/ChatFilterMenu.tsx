@@ -429,7 +429,7 @@ const FacetSearch = ({
       </label>
       <div className="text-text-secondary focus-within:text-text-primary flex items-center gap-2 rounded-lg px-1">
         <Search className="size-4 shrink-0" aria-hidden="true" />
-        <input
+        <input data-novus-id="global-search-filter-facets"
           id={inputId}
           ref={inputRef}
           type="text"

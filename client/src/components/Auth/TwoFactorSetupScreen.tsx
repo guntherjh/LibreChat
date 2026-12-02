@@ -306,7 +306,7 @@ const TwoFactorSetupScreen: React.FC = React.memo(() => {
     return (
       <div>
         <ErrorMessage>{localize('com_auth_two_factor_setup_expired')}</ErrorMessage>
-        <Button variant="link" onClick={restartLogin} className="mt-4 w-full">
+        <Button data-novus-id="required-2fa-setup-restart-sign-in-after-expired-setup" variant="link" onClick={restartLogin} className="mt-4 w-full">
           {localize('com_auth_back_to_login')}
         </Button>
       </div>
@@ -362,7 +362,7 @@ const TwoFactorSetupScreen: React.FC = React.memo(() => {
           />
         )}
       </div>
-      <Button
+      <Button data-novus-id="required-2fa-setup-return-to-sign-in-from-2fa-setup"
         type="button"
         variant="link"
         onClick={handleBackToLogin}

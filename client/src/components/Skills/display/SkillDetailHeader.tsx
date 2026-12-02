@@ -93,7 +93,7 @@ const SkillDetailHeader = ({ skill, showActions = true }: SkillDetailHeaderProps
                 description={localize('com_ui_edit')}
                 side="bottom"
                 render={
-                  <Button
+                  <Button data-novus-id="skill-edit-skill-from-detail"
                     variant="outline"
                     size="icon"
                     className="size-9"

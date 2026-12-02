@@ -116,7 +116,7 @@ export default function MemoryCreateDialog({
               <Label htmlFor="memory-key" className="text-sm font-medium">
                 {localize('com_ui_key')}
               </Label>
-              <Input
+              <Input data-novus-id="global-enter-memory-key"
                 id="memory-key"
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
@@ -138,7 +138,7 @@ export default function MemoryCreateDialog({
               <Label htmlFor="memory-value" className="text-sm font-medium">
                 {localize('com_ui_value')}
               </Label>
-              <Textarea
+              <Textarea data-novus-id="global-enter-memory-value"
                 variant="transparent"
                 id="memory-value"
                 value={value}
@@ -159,7 +159,7 @@ export default function MemoryCreateDialog({
           </div>
         }
         buttons={
-          <Button
+          <Button data-novus-id="global-save-new-memory"
             type="button"
             variant="submit"
             onClick={handleSave}

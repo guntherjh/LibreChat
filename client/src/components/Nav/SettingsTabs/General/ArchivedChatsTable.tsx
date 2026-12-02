@@ -221,7 +221,7 @@ export default function ArchivedChatsTable() {
               <TooltipAnchor
                 description={localize('com_ui_unarchive_conversation')}
                 render={
-                  <Button
+                  <Button data-novus-id="global-unarchive-conversation"
                     variant="row-action"
                     size="icon-sm"
                     onClick={() =>
@@ -240,7 +240,7 @@ export default function ArchivedChatsTable() {
               <TooltipAnchor
                 description={localize('com_ui_delete_conversation_tooltip')}
                 render={
-                  <Button
+                  <Button data-novus-id="global-delete-archived-conversation"
                     variant="row-action"
                     size="icon-sm"
                     onClick={() => {
@@ -308,7 +308,7 @@ export default function ArchivedChatsTable() {
             >
               {localize('com_ui_cancel')}
             </Button>
-            <Button
+            <Button data-novus-id="global-confirm-archived-conversation-deletion"
               variant="destructive"
               onClick={() =>
                 deleteMutation.mutate({

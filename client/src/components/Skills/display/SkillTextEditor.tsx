@@ -76,7 +76,7 @@ export default function SkillTextEditor({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex min-h-0 flex-1 font-mono">
-        <Textarea
+        <Textarea data-novus-id="skill-file-edit-skill-file-text"
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={(event) => {
@@ -105,7 +105,7 @@ export default function SkillTextEditor({
         <Button type="button" variant="outline" onClick={onClose} disabled={upload.isLoading}>
           {localize('com_ui_cancel')}
         </Button>
-        <Button
+        <Button data-novus-id="skill-file-save-skill-file"
           type="button"
           onClick={save}
           disabled={

@@ -50,7 +50,7 @@ export default function Controls({
             )}
           </p>
         )}
-        <Button
+        <Button data-novus-id="background-response-review-stop-background-response"
           variant="destructive"
           onClick={stop}
           disabled={!enabled || cancel.isLoading || (stopping && !cancel.isError)}

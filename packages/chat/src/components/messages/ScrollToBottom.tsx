@@ -55,7 +55,7 @@ const ScrollToBottom: ForwardRefExoticComponent<Props & RefAttributes<HTMLDivEle
             maximizeChatSpace ? 'max-w-full' : 'md:max-w-3xl xl:max-w-4xl',
           )}
         >
-          <Button
+          <Button data-novus-id="chat-scroll-to-bottom-of-chat"
             type="button"
             variant="floating"
             size="icon-theme"

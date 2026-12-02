@@ -51,7 +51,7 @@ export const BackupPhase: React.FC<BackupPhaseProps> = ({
         ))}
       </div>
       <div className="flex gap-4">
-        <Button
+        <Button data-novus-id="required-2fa-setup-download-backup-codes-at-sign-in-setup"
           variant="outline"
           onClick={onDownload}
           className="flex-1"

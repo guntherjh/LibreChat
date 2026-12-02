@@ -453,7 +453,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
         /* `section-action` owns the quiet-secondary-until-hovered treatment these
          *  entries share with the section's other controls; only the row shape is
          *  the caller's. */
-        <Button
+        <Button data-novus-id="global-create-project-from-sidebar"
           type="button"
           variant="section-action"
           size="sm"
@@ -501,7 +501,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
   return (
     <div className="flex flex-col px-3 pt-3 text-sm">
       <div className="flex h-8 w-full items-center pe-1">
-        <button
+        <button data-novus-id="global-toggle-projects-section"
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           className={cn(buttonVariants({ variant: 'section-header' }), 'group min-w-0 flex-1')}

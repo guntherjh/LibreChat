@@ -818,7 +818,7 @@ export default function InsightsView() {
           )}
           <div className="border-border-light inline-flex rounded-lg border p-0.5">
             {ranges.map((item) => (
-              <Button
+              <Button data-novus-id="insights-choose-insights-date-range-shortcut"
                 key={item.value}
                 size="sm"
                 variant="ghost"

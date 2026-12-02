@@ -517,7 +517,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
                 )}
                 {item.status === 'failed' && (
                   <>
-                    <Button
+                    <Button data-novus-id="project-workspace-retry-project-file-upload"
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -566,7 +566,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
                 >
                   {statusLabel(localize, file.availability)}
                 </span>
-                <Button
+                <Button data-novus-id="project-workspace-remove-project-file"
                   type="button"
                   variant="ghost"
                   size="icon"

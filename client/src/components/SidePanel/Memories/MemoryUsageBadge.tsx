@@ -62,7 +62,7 @@ export default function MemoryUsageBadge({
         description={showTokens ? percentText : tokenText}
         side="top"
         render={
-          <button
+          <button data-novus-id="global-show-memory-token-usage"
             type="button"
             onClick={() => setShowTokens((shown) => !shown)}
             /** The name has to carry the words on the face of the control, or a voice

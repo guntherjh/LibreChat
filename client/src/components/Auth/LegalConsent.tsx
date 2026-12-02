@@ -45,12 +45,12 @@ function LegalConsent({ startupConfig }: { startupConfig: TStartupConfig | null 
         i18nKey={consentKey(privacyPolicyUrl, termsOfServiceUrl)}
         components={{
           privacy: (
-            <a className={linkClassName} href={privacyPolicyUrl} rel="noreferrer">
+            <a data-novus-id="sign-up-open-privacy-policy-from-registration-consent" className={linkClassName} href={privacyPolicyUrl} rel="noreferrer">
               {localize('com_ui_privacy_policy')}
             </a>
           ),
           terms: (
-            <a className={linkClassName} href={termsOfServiceUrl} rel="noreferrer">
+            <a data-novus-id="sign-up-open-terms-from-registration-consent" className={linkClassName} href={termsOfServiceUrl} rel="noreferrer">
               {localize('com_ui_terms_of_service')}
             </a>
           ),

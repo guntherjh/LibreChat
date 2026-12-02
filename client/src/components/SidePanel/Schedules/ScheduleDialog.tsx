@@ -1014,7 +1014,7 @@ export default function ScheduleDialog({
           </form>
         }
         buttons={
-          <Button
+          <Button data-novus-id="global-save-schedule"
             type="submit"
             form={FORM_ID}
             variant="submit"

@@ -467,7 +467,7 @@ function Effort({ setting, conversation, value, onChange }: EffortProps): React.
              destructured here where `left`/`right` are visibly the only keys. */
           const { left, right } = hitArea(index);
           return (
-            <Button
+            <Button data-novus-id="chat-set-reasoning-effort"
               key={value}
               variant="hit-area"
               role="radio"

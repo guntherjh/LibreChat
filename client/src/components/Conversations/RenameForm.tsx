@@ -47,7 +47,7 @@ const RenameForm: React.FC<RenameFormProps> = ({
       role="form"
       aria-label={localize('com_ui_rename_conversation')}
     >
-      <Input
+      <Input data-novus-id="global-edit-conversation-title-inline"
         ref={inputRef}
         type="text"
         variant="flush"
@@ -59,7 +59,7 @@ const RenameForm: React.FC<RenameFormProps> = ({
         aria-label={localize('com_ui_new_conversation_title')}
       />
       <div className="flex gap-1" role="toolbar">
-        <Button
+        <Button data-novus-id="global-cancel-inline-rename"
           variant="row-action"
           size="icon"
           onClick={() => onCancel()}
@@ -69,7 +69,7 @@ const RenameForm: React.FC<RenameFormProps> = ({
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
-        <Button
+        <Button data-novus-id="global-save-inline-rename"
           variant="row-action"
           size="icon"
           onClick={() => onSubmit(titleInput)}
