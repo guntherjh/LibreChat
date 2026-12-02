@@ -325,6 +325,8 @@ export type TUser = {
   provider: string;
   tenantId?: string;
   plugins?: string[];
+  emailVerified?: boolean;
+  termsAccepted?: boolean;
   twoFactorEnabled?: boolean;
   backupCodes?: TBackupCode[];
   personalization?: {

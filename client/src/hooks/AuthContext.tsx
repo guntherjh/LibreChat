@@ -50,6 +50,7 @@ import { resetChatFilterSessionAtom } from '~/components/Conversations/chatFilte
 import { TAuthConfig, TUserContext, TAuthContext, TResError } from '~/common';
 import { resetFacetsAtom } from '~/components/Conversations/facets';
 import { resetMCPStateAtom } from '~/store/mcp';
+import * as analytics from '~/lib/pendo';
 import useTimeout from './useTimeout';
 import store from '~/store';
 
@@ -271,6 +272,7 @@ const AuthContextProvider = ({
 
   const logout = useCallback(
     (redirect?: string) => {
+      analytics.clear();
       clearPostLoginRedirect();
       clearTwoFactorSetupToken();
       if (redirect) {
@@ -317,6 +319,13 @@ const AuthContextProvider = ({
   }, [setUser]);
 
   const userQuery = useGetUserQuery({ enabled: !!(token ?? '') });
+
+  /** Every sign-in path (password, 2FA, passkey, social refresh) and profile refetch lands here. */
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      analytics.identify(user);
+    }
+  }, [isAuthenticated, user]);
 
   const login = useCallback(
     (data: t.TLoginUser) => {

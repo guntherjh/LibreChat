@@ -408,15 +408,19 @@
             var failedPreload =
               el.tagName === 'LINK' && /preload/.test(el.rel || '') && /\.js$/.test(el.href || '');
             if (failedScript || failedPreload) {
-              var isRumBootstrap = el.getAttribute('data-lc-rum-bootstrap') === 'true';
+              /* The Novus by Pendo agent loads from its CDN, so a blocked or failed agent
+               * is not a stale bundle and must not reload the app either. */
+              var isOptional =
+                el.getAttribute('data-lc-rum-bootstrap') === 'true' ||
+                (failedScript && /\/pendo\.js$/.test(el.src));
               window.__lcRumPush('asset-load-error', {
                 tagName: el.tagName,
                 assetUrl: el.src || el.href,
-                optional: isRumBootstrap,
+                optional: isOptional,
               });
               /* Caught optional imports must not reload the app. Required lazy imports
                * recover at their own boundary; preload links only report diagnostics. */
-              if (isRumBootstrap || failedPreload) {
+              if (isOptional || failedPreload) {
                 return;
               }
               window.__lcRecoverStaleAssets();
@@ -436,6 +440,15 @@
           }
         });
       })();
+    </script>
+    <script>
+(function(apiKey){
+    (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track', 'trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
+    o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+    y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo-security.pendo-dev.com/agent/static/'+apiKey+'/pendo.js';
+    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+})('aeeb6cd6-b8ee-46b6-b9f5-284f690944bf');
     </script>
     <script
       data-lc-rum-bootstrap="true"
