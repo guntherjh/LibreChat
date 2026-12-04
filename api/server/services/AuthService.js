@@ -40,6 +40,7 @@ const {
   PASSWORD_RESET_REQUEST_MESSAGE,
   getOpenIDAppAccessToken,
   getOpenIDBearerAudiences,
+  trackEvent,
 } = require('@librechat/api');
 const {
   findUser,
@@ -310,6 +311,7 @@ const sendVerificationEmail = async (user) => {
   });
 
   logger.info(`[sendVerificationEmail] Verification link issued. [User ID: ${user._id}]`);
+  trackEvent('Verification email sent', user, { trigger: 'registration' });
 };
 
 /**
@@ -382,6 +384,7 @@ const verifyEmail = async (req) => {
 
   await deleteTokens(getEmailVerificationTokenDeleteQuery(emailVerificationData));
   logger.info(`[verifyEmail] Email verification successful [User ID: ${user._id}]`);
+  trackEvent('Email verified', updatedUser, { provider: updatedUser.provider });
   return { message: 'Email verification was successful', status: 'success' };
 };
 
@@ -466,10 +469,17 @@ const registerUser = async (user, additionalData = {}) => {
         _id: newUserId,
         email,
         name,
+        tenantId: newUser.tenantId,
       });
     } else {
       await updateUser(newUserId, { emailVerified: true });
     }
+
+    trackEvent('Account registered', newUser, {
+      provider: newUserData.provider,
+      role,
+      email_verification_required: emailEnabled && !newUser.emailVerified,
+    });
 
     /** `userCreated` separates this from the identical 200 returned when the email is
      * already in use, so a caller can act on an account having actually been created
@@ -542,8 +552,14 @@ const requestPasswordReset = async (req) => {
     logger.warn("[requestPasswordReset] The account's config blocked the domain");
     return { message: genericResetMessage };
   }
+  /** Tracks only a delivered link: the response is the same whether or not one was sent. */
+  const sendResetEmail = async (data) => {
+    const result = await sendEmail(data);
+    trackEvent('Password reset email sent', user, { role: user?.role });
+    return result;
+  };
   return issuePasswordReset(
-    { deleteTokens, createToken, createTokenHash, sendEmail },
+    { deleteTokens, createToken, createTokenHash, sendEmail: sendResetEmail },
     {
       user,
       emailEnabled: checkEmailConfig(),
@@ -579,7 +595,12 @@ const resetPassword = (userId, token, password) =>
         }),
     },
     { userId, token, password },
-  );
+  ).then((result) => {
+    if (result.ok) {
+      trackEvent('Password reset completed', { id: userId });
+    }
+    return result;
+  });
 
 /**
  * Reads the previously issued CloudFront cookie scope used for stale cookie cleanup.
@@ -970,6 +991,7 @@ const resendVerificationEmail = async (req) => {
     });
 
     logger.info(`[resendVerificationEmail] Verification link issued. [User ID: ${user._id}]`);
+    trackEvent('Verification email sent', user, { trigger: 'resend' });
 
     return {
       status: 200,

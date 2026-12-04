@@ -8,6 +8,7 @@ const {
   blockFilteredMemoryContent,
   projectStoredMemories,
   createMemoryManagementHandlers,
+  trackEvent,
 } = require('@librechat/api');
 const {
   PermissionTypes,
@@ -248,6 +249,10 @@ router.post('/', createMemoryMiddleware, async (req, res) => {
     if (!result.ok) {
       return res.status(500).json({ error: 'Failed to create memory.' });
     }
+    trackEvent('Memory saved', req.user, {
+      token_count: tokenCount,
+      agent_scoped: Boolean(agentId),
+    });
 
     const updatedMemories = await getUserMemories({ userId: req.user.id, agentId });
     const newMemory = updatedMemories.find((m) => m.key === key.trim());

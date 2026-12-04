@@ -28,6 +28,7 @@ import {
 import { getAuthorizingCredential } from './gates';
 import { sanitizeUserForResponse } from './user';
 import { clearCloudFrontCookies } from '~/cdn';
+import { trackEvent } from '~/pendo';
 
 type LoginChallengeBody = { tempToken?: string; token?: string; backupCode?: string };
 type SetupBody = { token?: string };
@@ -220,6 +221,11 @@ export function createEnrollmentControllers(
         return res.status(401).json({ message: 'Invalid or expired temporary token' });
       }
 
+      trackEvent('Signed in', user, {
+        provider: user.provider,
+        two_factor: true,
+        backup_code: !token,
+      });
       return res.status(200).json({ token: authToken, user: userData });
     } catch (err) {
       logger.error('[verify2FAWithTempToken]', err);
@@ -516,6 +522,9 @@ export function createOptInTwoFactorConfirmation(deps: OptInConfirmationDependen
       if (!promoted) {
         return res.status(400).json({ message: '2FA not initiated' });
       }
+      trackEvent('Two-factor enabled', user, {
+        has_backup_codes: (user.pendingBackupCodes?.length ?? 0) > 0,
+      });
       const withdraw = () => withdrawMintedSession(res, user, userId, deps);
       withdrawAfterCommit = withdraw;
 

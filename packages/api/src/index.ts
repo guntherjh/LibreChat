@@ -83,6 +83,8 @@ export * from './protection';
 export * from './imports';
 /* Memory */
 export * from './memory';
+/* Pendo */
+export * from './pendo';
 /* Model Specs */
 export * from './modelSpecs';
 /* Agents */

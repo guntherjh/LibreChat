@@ -48,6 +48,7 @@ import { resolveConversationCodeEnvironmentMove } from './decision';
 import { resolveCodeWorkerEnrollmentLimit } from './enrollment';
 import { CodeWorkspaceSelectionError } from './capabilities';
 import { getAppConfigOptionsFromUser } from '~/app/service';
+import { trackEvent } from '~/pendo';
 
 type Registry = {
   register: (params: {
@@ -834,6 +835,10 @@ export function createCodeEnvironmentHttpHandlers(deps: CodeEnvironmentHttpDeps)
         }
         return res.status(409).json({ error: 'Account is unavailable for code worker pairing' });
       }
+      trackEvent('Code environment paired', req.user, {
+        environment_id: workerId,
+        control_plane_id: controlPlane.id,
+      });
       return res.status(201).json({
         environment,
         pairing: {

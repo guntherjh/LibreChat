@@ -25,6 +25,7 @@ import { runBounded } from '~/agents/instructions/linked';
 import { formatPromptGroupsResponse } from './format';
 import { getSafeErrorMetadata } from '~/utils';
 import { isPromptStoreError } from './errors';
+import { trackEvent } from '~/pendo';
 
 /** Same rule as the admin Langfuse route's `promptVersionQuerySchema`
  *  (`admin/langfuse.ts`): an absent query param resolves `production`. Parses
@@ -395,6 +396,12 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent('Prompt created', req.user, {
+          group_id: result.value.group._id?.toString(),
+          prompt_type: result.value.prompt?.type,
+          category: result.value.group.category,
+          has_command: Boolean(result.value.group.command),
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);

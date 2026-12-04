@@ -24,6 +24,7 @@ const {
   resolveAssistantToolPermissions,
   resolveDownloadPath,
   pipeToResponse,
+  trackEvent,
 } = require('@librechat/api');
 const {
   isUUID,
@@ -878,19 +879,27 @@ const handleFileUpload = async (req, res) => {
     metadata.temp_file_id = metadata.file_id;
     metadata.file_id = req.file_id;
 
+    openSseStreamIfRequested();
     if (isAssistants) {
-      openSseStreamIfRequested();
-      return await processFileUpload({
+      await processFileUpload({
         req,
         res,
         metadata,
         sseStream,
         openai: legacyAssistantUpload.openai,
       });
+    } else {
+      await processAgentFileUpload({ req, res, metadata, sseStream });
     }
-
-    openSseStreamIfRequested();
-    return await processAgentFileUpload({ req, res, metadata, sseStream });
+    /* A non-streamed policy block answers with an error status instead of throwing. */
+    if (res.statusCode < 400) {
+      trackEvent('File uploaded', req.user, {
+        endpoint: metadata.endpoint,
+        tool_resource: effectiveToolResource ?? metadata.tool_resource,
+        file_type: req.file.mimetype,
+        file_size_bytes: req.file.size,
+      });
+    }
   } catch (error) {
     if (
       sendUploadPolicyError(res, sseStream, error, {

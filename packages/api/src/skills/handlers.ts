@@ -44,6 +44,7 @@ import { resolveSkillFilePathParam } from './path';
 import { deleteSkillWithRetry } from './cleanup';
 import { parseSkillMarkdown } from './parse';
 import { isBinaryBuffer } from './binary';
+import { trackEvent } from '~/pendo';
 
 /** Thin error shape the skill methods throw on validation failure. */
 type SkillValidationError = Error & { code?: string; issues?: ValidationIssue[] };
@@ -501,6 +502,11 @@ export function createSkillsHandlers(deps: SkillsHandlersDeps): {
         return res.status(500).json({ error: 'Failed to initialize skill permissions' });
       }
 
+      trackEvent('Skill created', user, {
+        skill_id: skill._id.toString(),
+        category: body.category,
+        always_apply: body.alwaysApply === true,
+      });
       // A freshly created skill has no PUBLIC ACL entry, so `isPublic` is
       // always false. Skip the DB round-trip.
       return res
