@@ -112,7 +112,7 @@ const PromptName: React.FC<Props> = ({
       {newName}
     </span>
   ) : (
-    <button
+    <button data-novus-id="prompt-detail-rename-prompt"
       type="button"
       onClick={() => {
         if (!isLoading && saveStatus !== 'saving') {
@@ -135,7 +135,7 @@ const PromptName: React.FC<Props> = ({
   return (
     <div className="group/title relative me-2 flex h-8 min-w-0 flex-1 items-center">
       {isEditing ? (
-        <Input
+        <Input data-novus-id="prompt-detail-edit-prompt-name"
           ref={inputRef}
           type="text"
           value={newName ?? ''}

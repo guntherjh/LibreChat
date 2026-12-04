@@ -56,7 +56,7 @@ function Sidebar({
           <SidePanelNav links={links} />
         </nav>
       </div>
-      <div
+      <div data-novus-id="global-resize-sidebar"
         role="separator"
         aria-orientation="vertical"
         aria-label="Resize sidebar"

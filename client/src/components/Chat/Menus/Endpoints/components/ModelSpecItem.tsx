@@ -64,7 +64,7 @@ export function ModelSpecItem({ spec, isSelected, posInSet, setSize }: ModelSpec
           <SpecDescription description={spec.description} />
         </div>
       </div>
-      <button
+      <button data-novus-id="chat-pin-a-model-spec-as-favorite"
         type="button"
         tabIndex={isActive ? 0 : -1}
         onClick={handleFavoriteClick}

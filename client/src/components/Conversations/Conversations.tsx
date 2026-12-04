@@ -147,7 +147,7 @@ const ChatsHeader: FC<ChatsHeaderProps> = memo(({ isExpanded, onToggle, trailing
         highlight && 'bg-surface-nav-selected rounded-lg',
       )}
     >
-      <button
+      <button data-novus-id="global-collapse-chats-section"
         onClick={onToggle}
         className={cn(buttonVariants({ variant: 'section-header' }), 'group min-w-0 flex-1')}
         type="button"
@@ -681,7 +681,7 @@ const Conversations: FC<ConversationsProps> = ({
           title={localize('com_ui_chats_load_error')}
           action={
             onRetry && (
-              <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              <Button data-novus-id="global-retry-loading-chats" type="button" variant="outline" size="sm" onClick={onRetry}>
                 {localize('com_ui_retry')}
               </Button>
             )
@@ -698,7 +698,7 @@ const Conversations: FC<ConversationsProps> = ({
           description={isUntouched ? undefined : localize(emptyLabel)}
           action={
             narrowedCount > 0 && (
-              <Button type="button" variant="secondary" size="xs" onClick={clearNarrowing}>
+              <Button data-novus-id="global-clear-chat-list-narrowing" type="button" variant="secondary" size="xs" onClick={clearNarrowing}>
                 {localize('com_ui_clear_filters')}
               </Button>
             )

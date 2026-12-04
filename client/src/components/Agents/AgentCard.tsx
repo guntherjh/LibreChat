@@ -101,7 +101,7 @@ const AgentCard = memo(
           {...shared}
         />
 
-        <button
+        <button data-novus-id="agent-marketplace-open-an-agent-card"
           ref={ref}
           type="button"
           className={cn(

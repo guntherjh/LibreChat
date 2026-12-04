@@ -238,7 +238,7 @@ export default function SharedLinks() {
               description={localize('com_ui_open_source_chat_new_tab')}
               render={
                 <Button asChild variant="row-action" size="icon-sm">
-                  <a
+                  <a data-novus-id="global-open-conversation-from-shared-links"
                     href={`/c/${row.original.conversationId}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -254,7 +254,7 @@ export default function SharedLinks() {
             <TooltipAnchor
               description={localize('com_ui_delete_shared_link_heading')}
               render={
-                <Button
+                <Button data-novus-id="global-delete-shared-link-from-manager"
                   variant="row-action"
                   size="icon-sm"
                   onClick={() => {

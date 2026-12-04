@@ -296,7 +296,7 @@ const EditMessage = ({
             {getStatusMessage()}
           </span>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button
+            <Button data-novus-id="chat-cancel-message-edit"
               size="sm"
               variant="outline"
               onClick={() => enterEdit(true)}
@@ -304,7 +304,7 @@ const EditMessage = ({
             >
               {localize('com_ui_cancel')}
             </Button>
-            <Button
+            <Button data-novus-id="chat-save-message-edit"
               ref={saveButtonRef}
               size="sm"
               variant="outline"
@@ -329,7 +329,7 @@ const EditMessage = ({
                 false for a tick after mount while the form's first validation pass
                 settles, and an answer's draft is never sent at all. */}
             {canRerun && (
-              <Button
+              <Button data-novus-id="chat-save-and-resubmit-edited-message"
                 ref={submitButtonRef}
                 size="sm"
                 variant="submit"

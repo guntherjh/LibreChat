@@ -398,7 +398,7 @@ export function ShareHeader({
           <div className="flex flex-wrap items-center justify-end gap-2 md:flex-nowrap md:self-start">
             {langfuseSessionUrl && (
               <Button asChild variant="outline" shape="round" className="border-border-medium">
-                <a href={langfuseSessionUrl} target="_blank" rel="noopener noreferrer">
+                <a data-novus-id="shared-conversation-open-langfuse-session-from-shared-view" href={langfuseSessionUrl} target="_blank" rel="noopener noreferrer">
                   <span>{langfuseSessionLabel}</span>
                   <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
                 </a>

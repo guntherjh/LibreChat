@@ -17,7 +17,7 @@ function TreeToolbar({ onNewFile, onNewFolder, onUpload }: TreeToolbarProps) {
       role="toolbar"
       aria-label={localize('com_ui_skill_content')}
     >
-      <button
+      <button data-novus-id="edit-skill-add-skill-file"
         type="button"
         className="text-text-tertiary hover:bg-surface-hover hover:text-text-secondary rounded-md bg-transparent p-1 transition-colors duration-100"
         onClick={onNewFile}
@@ -26,7 +26,7 @@ function TreeToolbar({ onNewFile, onNewFolder, onUpload }: TreeToolbarProps) {
       >
         <FilePlus className="size-3.5" aria-hidden="true" />
       </button>
-      <button
+      <button data-novus-id="edit-skill-add-skill-folder"
         type="button"
         className="text-text-tertiary hover:bg-surface-hover hover:text-text-secondary rounded-md bg-transparent p-1 transition-colors duration-100"
         onClick={onNewFolder}
@@ -35,7 +35,7 @@ function TreeToolbar({ onNewFile, onNewFolder, onUpload }: TreeToolbarProps) {
       >
         <FolderPlus className="size-3.5" aria-hidden="true" />
       </button>
-      <button
+      <button data-novus-id="edit-skill-upload-file-into-skill"
         type="button"
         className="text-text-tertiary hover:bg-surface-hover hover:text-text-secondary rounded-md bg-transparent p-1 transition-colors duration-100"
         onClick={onUpload}

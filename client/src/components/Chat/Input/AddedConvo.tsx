@@ -51,7 +51,7 @@ export default function AddedConvo({
         </div>
       </span>
       <span className="text-text-secondary line-clamp-3 flex-1 py-0.5 font-semibold">{title}</span>
-      <button
+      <button data-novus-id="chat-close-comparison-chat"
         className="text-text-secondary shrink-0"
         type="button"
         aria-label="Close added conversation"

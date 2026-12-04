@@ -20,7 +20,7 @@ export default function AutoSendPrompt({
   };
 
   return (
-    <Button
+    <Button data-novus-id="global-toggle-auto-send-prompts"
       size="sm"
       variant="outline"
       onClick={() => handleCheckedChange(!autoSendPrompts)}

@@ -188,7 +188,7 @@ export default function Parameters() {
       {/* The two share a row while their labels fit, stack when a translation is too
           long for the panel, and a label longer than the panel itself wraps. */}
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button
+        <Button data-novus-id="global-reset-model-parameters"
           variant="outline"
           type="button"
           onClick={resetParameters}

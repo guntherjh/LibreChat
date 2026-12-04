@@ -362,7 +362,7 @@ const TwoFactorSetupScreen: React.FC = React.memo(() => {
           />
         )}
       </div>
-      <Button
+      <Button data-novus-id="required-two-factor-setup-return-to-login-from-two-factor-setup"
         type="button"
         variant="link"
         onClick={handleBackToLogin}
