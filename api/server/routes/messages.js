@@ -38,6 +38,7 @@ const {
   awaitPageSize,
   withMessageToolCallPreviews,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const subagentThreadTaskStore = require('~/server/services/Endpoints/agents/subagentThreadStore');
 const { getAppConfig } = require('~/server/services/Config');
 const { findAllArtifacts, replaceArtifactContent } = require('~/server/services/Artifacts/update');
@@ -433,7 +434,9 @@ router.post('/branch', configMiddleware, async (req, res) => {
   }
 });
 
-router.post('/artifact/:messageId', configMiddleware, async (req, res) => {
+const trackArtifactEdited = trackOnSuccess('Artifact edited');
+
+router.post('/artifact/:messageId', configMiddleware, trackArtifactEdited, async (req, res) => {
   try {
     const { messageId } = req.params;
     const { index, original, updated } = req.body;
@@ -644,6 +647,13 @@ router.get('/:conversationId/:messageId', validateMessageReq, async (req, res) =
 router.get('/:conversationId/:messageId/parts/:partIndex', readToolCallPart);
 router.get('/:conversationId/:messageId/subagent-calls', readSubagentAttachmentCalls);
 
+/** Registered ahead of the edit handler; it records the outcome once that handler answers. */
+router.put(
+  '/:conversationId/:messageId',
+  trackOnSuccess('Message edited', {
+    properties: (req) => ({ content_part: req.body?.index !== undefined }),
+  }),
+);
 router.put('/:conversationId/:messageId', messageMutationMiddleware, async (req, res) => {
   try {
     const { conversationId, messageId } = req.params;
@@ -772,6 +782,14 @@ router.put(
   configMiddleware,
   requireFeedbackEnabled,
   filterFeedbackContent,
+  trackOnSuccess('Response feedback submitted', {
+    properties: (_req, body) => ({
+      rating: body?.feedback?.rating,
+      tag: body?.feedback?.tag,
+      has_text: typeof body?.feedback?.text === 'string' && body.feedback.text.length > 0,
+      cleared: body?.feedback == null,
+    }),
+  }),
   async (req, res) => {
     try {
       const { conversationId, messageId } = req.params;

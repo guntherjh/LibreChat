@@ -1,5 +1,6 @@
 const express = require('express');
 const { generateCheckAccess, createApiKeyHandlers } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { PermissionTypes, Permissions } = require('librechat-data-provider');
 const {
   getAgentModelSummaries,
@@ -31,7 +32,13 @@ const checkRemoteAgentsUse = generateCheckAccess({
   getRoleByName,
 });
 
-router.post('/', requireJwtAuth, checkRemoteAgentsUse, handlers.createApiKey);
+router.post(
+  '/',
+  requireJwtAuth,
+  checkRemoteAgentsUse,
+  trackOnSuccess('Agent API key created'),
+  handlers.createApiKey,
+);
 
 router.get('/', requireJwtAuth, checkRemoteAgentsUse, handlers.listApiKeys);
 
@@ -40,7 +47,13 @@ router.get('/agents', requireJwtAuth, checkRemoteAgentsUse, handlers.listAgents)
 
 router.get('/:id', requireJwtAuth, checkRemoteAgentsUse, handlers.getApiKey);
 
-router.delete('/:id', requireJwtAuth, checkRemoteAgentsUse, handlers.deleteApiKey);
+router.delete(
+  '/:id',
+  requireJwtAuth,
+  checkRemoteAgentsUse,
+  trackOnSuccess('Agent API key deleted'),
+  handlers.deleteApiKey,
+);
 
 /** The MCP servers and tools the owner lets a run started with this key use, per agent. */
 const grants = () => require('~/server/services/ApiKeys/grants').handlers;

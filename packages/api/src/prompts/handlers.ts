@@ -25,6 +25,7 @@ import { runBounded } from '~/agents/instructions/linked';
 import { formatPromptGroupsResponse } from './format';
 import { getSafeErrorMetadata } from '~/utils';
 import { isPromptStoreError } from './errors';
+import { trackEvent } from '~/pendo';
 
 /** Same rule as the admin Langfuse route's `promptVersionQuerySchema`
  *  (`admin/langfuse.ts`): an absent query param resolves `production`. Parses
@@ -93,6 +94,17 @@ function query(req: PromptRequest, name: string): string | undefined {
 
 function body(req: PromptRequest): Record<string, unknown> {
   return (req.body ?? {}) as Record<string, unknown>;
+}
+
+/** Prompt group fields an update can change; Track Events report them by name only. */
+const PROMPT_GROUP_FIELDS = new Set(['name', 'category', 'oneliner', 'command']);
+
+function textField(value: unknown, key: string): string | undefined {
+  if (value == null || typeof value !== 'object') {
+    return undefined;
+  }
+  const field: unknown = Reflect.get(value, key);
+  return typeof field === 'string' ? field : undefined;
 }
 
 function loadedGroup(req: PromptRequest): PromptGroupRecord | undefined {
@@ -395,6 +407,10 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent(req.user, 'Prompt created', {
+          category: textField(group, 'category'),
+          type: textField(prompt, 'type'),
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -414,6 +430,7 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent(req.user, 'Prompt version saved', { type: textField(body(req).prompt, 'type') });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -430,7 +447,9 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!isValidObjectIdString(groupId)) {
           return res.status(400).send({ error: 'Invalid groupId' });
         }
-        return res.status(200).send(await service.incrementPromptGroupUsage(groupId));
+        const usage = await service.incrementPromptGroupUsage(groupId);
+        trackEvent(req.user, 'Prompt used');
+        return res.status(200).send(usage);
       } catch (error) {
         logger.error('[recordPromptUsage]', error);
         const message = error instanceof Error ? error.message : undefined;
@@ -455,6 +474,9 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent(req.user, 'Prompt updated', {
+          fields: Object.keys(req.body ?? {}).filter((key) => PROMPT_GROUP_FIELDS.has(key)),
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -478,6 +500,7 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (result.groupId) {
           await clearLinkedPromptCache(deps, req, result.groupId, []);
         }
+        trackEvent(req.user, 'Prompt version made production');
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -581,6 +604,7 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         }
         const { promptIds, ...value } = result.value;
         await clearLinkedPromptCache(deps, req, groupId, promptIds ?? []);
+        trackEvent(req.user, 'Prompt deleted');
         return res.send(value);
       } catch (error) {
         logger.error('Error deleting prompt group', error);

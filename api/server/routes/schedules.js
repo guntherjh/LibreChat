@@ -6,6 +6,7 @@ const {
   generateCheckAccess,
   createSchedulesHandlers,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { requireJwtAuth, configMiddleware, messageIpLimiter } = require('~/server/middleware');
 const {
   getLimits,
@@ -101,14 +102,34 @@ const consentHost = require('~/server/services/Schedules/consent').consent;
 /** Before the `/:id` routes: what the owner could allow a schedule of an agent not yet created. */
 router.post('/mcp-consent/offer', checkSchedulesCreate, consentHost.handlers.draft);
 router.get('/:id/mcp-consent', consentHost.handlers.get);
-router.post('/:id/mcp-consent', checkSchedulesCreate, consentHost.handlers.confirm);
+router.post(
+  '/:id/mcp-consent',
+  checkSchedulesCreate,
+  trackOnSuccess('Schedule tool consent granted'),
+  consentHost.handlers.confirm,
+);
 router.delete('/:id/mcp-consent', consentHost.handlers.revoke);
 
 router.get('/', checkSchedulesAccess, handlers.listSchedules);
 router.get('/:id', checkSchedulesAccess, handlers.getSchedule);
-router.post('/', checkSchedulesCreate, handlers.createSchedule);
-router.patch('/:id', checkSchedulesCreate, handlers.updateSchedule);
-router.delete('/:id', checkSchedulesCreate, handlers.deleteSchedule);
+router.post('/', checkSchedulesCreate, trackOnSuccess('Schedule created'), handlers.createSchedule);
+router.patch(
+  '/:id',
+  checkSchedulesCreate,
+  trackOnSuccess('Schedule updated', {
+    properties: (req, body) => ({
+      fields: Object.keys(req.body ?? {}),
+      enabled: typeof body?.enabled === 'boolean' ? body.enabled : undefined,
+    }),
+  }),
+  handlers.updateSchedule,
+);
+router.delete(
+  '/:id',
+  checkSchedulesCreate,
+  trackOnSuccess('Schedule deleted'),
+  handlers.deleteSchedule,
+);
 // Run-now mutates runtime state; gate it on CREATE like the UI does (not USE).
 // This is also where LIMIT_MESSAGE_IP has to apply to a manual run: the fire itself is a
 // loopback POST carrying the server's address, so limiting by IP there would pool every
@@ -119,6 +140,7 @@ router.post(
   '/:id/run',
   ...(isEnabled(process.env.LIMIT_MESSAGE_IP) ? [messageIpLimiter] : []),
   checkSchedulesCreate,
+  trackOnSuccess('Scheduled run started'),
   handlers.runScheduleNow,
 );
 

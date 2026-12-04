@@ -34,6 +34,7 @@ const {
   resolveMCPOAuthTarget,
   canAccessMCPOAuthFlow,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   createMCPServerController,
   updateMCPServerController,
@@ -919,6 +920,12 @@ router.post(
   configMiddleware,
   checkMCPUsePermissions,
   setOAuthSession,
+  trackOnSuccess('MCP server connected', {
+    properties: (_req, body) =>
+      body?.success === true && body.oauthRequired !== true && body.connectionDeferred !== true
+        ? {}
+        : null,
+  }),
   createMCPReinitializeHandler({
     oauthHandlingTimeout: mcpSettings.OAUTH_HANDLING_TIMEOUT,
     getOAuthFlowId: (userId, serverName) =>
@@ -1149,7 +1156,13 @@ router.get('/servers', requireJwtAuth, checkMCPUsePermissions, getMCPServersList
  * @param {MCPServerCreateParams} req.body - The MCP server creation parameters.
  * @returns {MCPServer} 201 - Success response - application/json
  */
-router.post('/servers', requireJwtAuth, checkMCPCreate, createMCPServerController);
+router.post(
+  '/servers',
+  requireJwtAuth,
+  checkMCPCreate,
+  trackOnSuccess('MCP server created'),
+  createMCPServerController,
+);
 
 /**
  * Get single MCP server by ID
@@ -1183,6 +1196,7 @@ router.patch(
     requiredPermission: PermissionBits.EDIT,
     resourceIdParam: 'serverName',
   }),
+  trackOnSuccess('MCP server updated'),
   updateMCPServerController,
 );
 
@@ -1200,6 +1214,7 @@ router.delete(
     requiredPermission: PermissionBits.DELETE,
     resourceIdParam: 'serverName',
   }),
+  trackOnSuccess('MCP server deleted'),
   (req, res) => deleteMCPServerController(req, res, maybeUninstallOAuthMCP),
 );
 

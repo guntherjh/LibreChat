@@ -23,6 +23,7 @@ const {
   getOpenIDBearerAudiences,
   selectReusableOpenIDBearer,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   requestPasswordReset,
   clearOpenIDAuthTokens,
@@ -82,6 +83,11 @@ const registrationController = async (req, res) => {
           getSafeErrorMetadata(error),
         );
       }
+    }
+    if (response.userCreated === true) {
+      trackEvent({ id: response.userId }, 'Account registered', {
+        invited: req.invite?.token != null,
+      });
     }
     res.status(status).send({ message });
   } catch (err) {

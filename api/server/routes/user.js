@@ -4,6 +4,7 @@ const {
   preAuthTenantMiddleware,
   requirePreAuthTenantContext,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   updateUserPluginsController,
   resendVerificationController,
@@ -38,16 +39,37 @@ const updateUserPreferences = createUserPreferencesHandler({
 
 router.use('/settings', settings);
 router.get('/', requireJwtAuth, getUserController);
-router.patch('/preferences', requireJwtAuth, configMiddleware, updateUserPreferences);
+router.patch(
+  '/preferences',
+  requireJwtAuth,
+  configMiddleware,
+  trackOnSuccess('Preferences updated', {
+    properties: (req) => ({ fields: Object.keys(req.body ?? {}) }),
+  }),
+  updateUserPreferences,
+);
 router.get('/terms', requireJwtAuth, getTermsStatusController);
-router.post('/terms/accept', requireJwtAuth, acceptTermsController);
+router.post(
+  '/terms/accept',
+  requireJwtAuth,
+  trackOnSuccess('Terms accepted'),
+  acceptTermsController,
+);
 router.post('/plugins', requireJwtAuth, updateUserPluginsController);
-router.delete('/delete', requireJwtAuth, canDeleteAccount, configMiddleware, deleteUserController);
+router.delete(
+  '/delete',
+  requireJwtAuth,
+  canDeleteAccount,
+  configMiddleware,
+  trackOnSuccess('Account deleted'),
+  deleteUserController,
+);
 router.post(
   '/email/change',
   requireJwtAuth,
   emailChangeLimiter,
   strictConfigMiddleware,
+  trackOnSuccess('Email change requested'),
   requestEmailChangeController,
 );
 router.post(
@@ -61,6 +83,7 @@ router.post(
   preAuthTenantMiddleware,
   requirePreAuthTenantContext,
   verifyEmailSubmissionLimiter,
+  trackOnSuccess('Email verified'),
   verifyEmailController,
 );
 router.post(

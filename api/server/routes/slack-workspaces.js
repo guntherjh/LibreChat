@@ -1,5 +1,6 @@
 const express = require('express');
 const { setOAuthSession, preAuthTenantMiddleware } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { requireJwtAuth, requireSameOrigin } = require('~/server/middleware');
 const { markOAuthNavigation } = require('~/server/middleware/oauthNavigation');
 const { loginLimiter } = require('~/server/middleware/limiters');
@@ -39,6 +40,12 @@ router.post(
   setOAuthSession,
   handlers.connect,
 );
-router.delete('/workspaces/:workspaceId', requireJwtAuth, requireSameOrigin, handlers.disconnect);
+router.delete(
+  '/workspaces/:workspaceId',
+  requireJwtAuth,
+  requireSameOrigin,
+  trackOnSuccess('Slack workspace disconnected'),
+  handlers.disconnect,
+);
 router.post('/workspaces/:workspaceId/remove', requireJwtAuth, requireSameOrigin, handlers.remove);
 module.exports = router;

@@ -13,6 +13,7 @@ const {
   commitAssistantAvatar,
   createAssistantRetriever,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const { FileContext } = require('librechat-data-provider');
 const {
   deleteFileByFilter,
@@ -154,6 +155,11 @@ const createAssistant = async (req, res) => {
       assistantId: assistant.id,
       toolCount: assistantData.tools.length,
       hasConversationStarters: Array.isArray(document.conversation_starters),
+    });
+    trackEvent(req.user, 'Assistant created', {
+      endpoint,
+      model: assistant.model,
+      tool_count: assistantData.tools.length,
     });
     res.status(201).json(assistant);
   } catch (error) {

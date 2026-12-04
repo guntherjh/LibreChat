@@ -1,10 +1,18 @@
 const express = require('express');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { updateUserKey, deleteUserKey, getUserKeyExpiry } = require('~/models');
 const { configMiddleware, requireJwtAuth } = require('~/server/middleware');
 
 const router = express.Router();
+const trackKeySaved = trackOnSuccess('Provider API key saved', {
+  properties: (req) => ({
+    endpoint: typeof req.body?.name === 'string' ? req.body.name : undefined,
+    has_expiry: req.body?.expiresAt != null,
+  }),
+});
+const trackKeysRevoked = trackOnSuccess('Provider keys revoked');
 
-router.put('/', requireJwtAuth, configMiddleware, async (req, res) => {
+router.put('/', requireJwtAuth, configMiddleware, trackKeySaved, async (req, res) => {
   if (req.body == null || typeof req.body !== 'object') {
     return res.status(400).send({ error: 'Invalid request body.' });
   }
@@ -25,7 +33,7 @@ router.delete('/:name', requireJwtAuth, async (req, res) => {
   res.status(204).send();
 });
 
-router.delete('/', requireJwtAuth, async (req, res) => {
+router.delete('/', requireJwtAuth, trackKeysRevoked, async (req, res) => {
   const { all } = req.query;
 
   if (all !== 'true') {

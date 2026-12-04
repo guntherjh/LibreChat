@@ -11,6 +11,7 @@ const {
   getSafeErrorMetadata,
   validateChatMessageIds,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { PermissionTypes, Permissions, PermissionBits } = require('librechat-data-provider');
 const {
   moderateText,
@@ -62,6 +63,22 @@ router.use(validateConvoAccess);
 router.use(guardSubagentThreadTurn);
 router.use(buildEndpointOption);
 
+/** Counts a newly started generation, not a deduplicated retry or a resumed stream. */
+const trackMessageSent = trackOnSuccess('Message sent and response generated', {
+  properties: (req, body) => {
+    if (body?.status !== 'started') {
+      return null;
+    }
+    return {
+      endpoint: req.body?.endpoint,
+      endpoint_type: req.body?.endpointType,
+      model: req.body?.model,
+      new_conversation: !req.body?.conversationId || req.body.conversationId === 'new',
+      file_count: Array.isArray(req.body?.files) ? req.body.files.length : 0,
+    };
+  },
+});
+
 const controller = async (req, res, next) => {
   await AgentController(req, res, next, initializeClient, addTitle);
 };
@@ -89,7 +106,7 @@ router.post('/resume', resumeController);
  * @param {express.Response} res - The response object, used to send back a response.
  * @returns {void}
  */
-router.post('/', controller);
+router.post('/', trackMessageSent, controller);
 
 /**
  * @route POST /:endpoint (ephemeral agents)
@@ -99,6 +116,6 @@ router.post('/', controller);
  * @param {express.Response} res - The response object, used to send back a response.
  * @returns {void}
  */
-router.post('/:endpoint', controller);
+router.post('/:endpoint', trackMessageSent, controller);
 
 module.exports = router;
