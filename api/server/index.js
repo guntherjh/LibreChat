@@ -1,6 +1,17 @@
 require('../config/credentials');
 
 const telemetry = require('./telemetry');
+const pendo = require('pendo-server-sdk');
+
+/** Pendo Agent Analytics: initialized after the OpenTelemetry setup in ./telemetry so it
+ *  attaches to that provider, and before any module that constructs an LLM client. */
+pendo.init({
+  apiKey: '6e8c1ef8-86dc-40f1-a02d-b752334fc0b1',
+  agentId: 'ebBB9YeR-5jejm-unKOQN11UBQ8',
+  endpoint: 'https://app.pendo-security.pendo-dev.com',
+  autoPatch: true,
+});
+
 const fs = require('fs');
 const path = require('path');
 require('module-alias')({ base: path.resolve(__dirname, '..') });
@@ -631,6 +642,8 @@ const startServer = async () => {
     requestTimeout: server.requestTimeout,
   });
 
+  /** Flushes buffered Pendo events on SIGTERM/SIGINT before the coordinator exits. */
+  registerShutdownTask('pendo agent analytics', () => pendo.shutdown(), { priority: -100 });
   setupGracefulShutdown(server);
 };
 
