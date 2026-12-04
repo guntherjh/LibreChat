@@ -315,8 +315,10 @@ const sendVerificationEmail = async (user) => {
 /**
  * Verify Email
  * @param {ServerRequest} req
+ * @param {{ onVerified?: (user: IUser) => void }} [hooks] `onVerified` runs once, when this
+ * request moves the account from unverified to verified.
  */
-const verifyEmail = async (req) => {
+const verifyEmail = async (req, { onVerified } = {}) => {
   const { email, token } = req.body;
 
   if (typeof email !== 'string' || typeof token !== 'string' || !email || !token) {
@@ -382,6 +384,7 @@ const verifyEmail = async (req) => {
 
   await deleteTokens(getEmailVerificationTokenDeleteQuery(emailVerificationData));
   logger.info(`[verifyEmail] Email verification successful [User ID: ${user._id}]`);
+  onVerified?.(updatedUser);
   return { message: 'Email verification was successful', status: 'success' };
 };
 
@@ -395,7 +398,7 @@ const verifyEmail = async (req) => {
  *
  * @param {IUser} user <email, password, name, username>
  * @param {Partial<IUser>} [additionalData={}] Trusted server-provided fields, such as CLI overrides.
- * @returns {Promise<{status: number, message: string, user?: IUser}>}
+ * @returns {Promise<{status: number, message: string, userCreated?: boolean, user?: { id: string, role: string, tenantId?: string }}>}
  */
 const registerUser = async (user, additionalData = {}) => {
   const result = registerSchema.safeParse(user);
@@ -474,7 +477,12 @@ const registerUser = async (user, additionalData = {}) => {
     /** `userCreated` separates this from the identical 200 returned when the email is
      * already in use, so a caller can act on an account having actually been created
      * without the response body revealing which of the two happened. */
-    return { status: 200, message: genericVerificationMessage, userCreated: true };
+    return {
+      status: 200,
+      message: genericVerificationMessage,
+      userCreated: true,
+      user: { id: newUserId.toString(), role, tenantId },
+    };
   } catch (err) {
     logger.error('[registerUser] Error in registering user:', getSafeErrorMetadata(err));
     if (newUserId) {
@@ -511,8 +519,9 @@ const registerUser = async (user, additionalData = {}) => {
  * so a broader policy never decides the reset.
  *
  * @param {ServerRequest} req
+ * @param {{ onSent?: import('@librechat/api').PasswordResetRequestInput['onSent'] }} [hooks]
  */
-const requestPasswordReset = async (req) => {
+const requestPasswordReset = async (req, { onSent } = {}) => {
   const { email } = req.body;
 
   const baseConfig = await resolvePreAuthAppConfig(getAppConfig);
@@ -549,6 +558,7 @@ const requestPasswordReset = async (req) => {
       emailEnabled: checkEmailConfig(),
       clientUrl: domains.client,
       appName: process.env.APP_TITLE || 'LibreChat',
+      onSent,
     },
   );
 };

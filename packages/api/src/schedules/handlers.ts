@@ -35,6 +35,7 @@ import {
 import { ScheduleMCPError, getScheduleMCPFailureCode } from './mcp';
 import { ScheduleMCPConsentError } from './authorization/service';
 import { resolveScheduleProjectId } from './types';
+import { trackEvent } from '~/pendo/track';
 
 export interface SchedulesHandlersDeps {
   preflightMCP: ScheduleMCPPreflight;
@@ -900,6 +901,15 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
       return;
     }
     // FRESH insert (this attempt owns the row) from here down; compensation is safe.
+    // Replays answered above never reach here, so a retried create records one event.
+    const trackCreated = () =>
+      trackEvent('Schedule created', user, {
+        frequency: parsed.data.cadence.frequency,
+        target: parsed.data.target,
+        enabled: parsed.data.enabled,
+        has_project: chatProjectId != null,
+        file_count: parsed.data.file_ids?.length ?? 0,
+      });
     //
     // POST-INSERT barrier re-check. The admission check at the top of this handler
     // shrinks the window to roughly one request, but cannot close it: account deletion
@@ -968,10 +978,12 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
         logger.warn(`[schedules] create for ${id} left unarmed after a concurrent edit`);
       }
       logger.info(`[schedules] created ${id} for user ${user.id}`);
+      trackCreated();
       res.status(201).json(toWireSchedule(current, limits));
       return;
     }
     logger.info(`[schedules] created ${id} for user ${user.id}`);
+    trackCreated();
     res.status(201).json(toWireSchedule(created, limits));
   }
 

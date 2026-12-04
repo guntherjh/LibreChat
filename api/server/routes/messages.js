@@ -38,6 +38,7 @@ const {
   awaitPageSize,
   withMessageToolCallPreviews,
 } = require('@librechat/api');
+const { trackEvent, trackOnSuccess } = require('@librechat/api/pendo');
 const subagentThreadTaskStore = require('~/server/services/Endpoints/agents/subagentThreadStore');
 const { getAppConfig } = require('~/server/services/Config');
 const { findAllArtifacts, replaceArtifactContent } = require('~/server/services/Artifacts/update');
@@ -81,6 +82,12 @@ const readSubagentAttachmentCalls = createSubagentAttachmentCallsHandler({
   sendValidationResponse: (res, result) => sendValidationResponse(res, result),
 });
 const messageMutationMiddleware = [validateMessageReq, configMiddleware];
+const messageEditMiddleware = [
+  ...messageMutationMiddleware,
+  trackOnSuccess('Message edited', {
+    properties: (req) => ({ edit_type: req.body?.index === undefined ? 'text' : 'content_part' }),
+  }),
+];
 const storedMessageMutationMiddleware = [
   validateMessageReq,
   rejectToolCallPreviewWrites,
@@ -644,7 +651,7 @@ router.get('/:conversationId/:messageId', validateMessageReq, async (req, res) =
 router.get('/:conversationId/:messageId/parts/:partIndex', readToolCallPart);
 router.get('/:conversationId/:messageId/subagent-calls', readSubagentAttachmentCalls);
 
-router.put('/:conversationId/:messageId', messageMutationMiddleware, async (req, res) => {
+router.put('/:conversationId/:messageId', messageEditMiddleware, async (req, res) => {
   try {
     const { conversationId, messageId } = req.params;
     const message = (
@@ -821,6 +828,14 @@ router.put(
         messageId,
       });
 
+      if (updatedMessage.feedback != null) {
+        trackEvent('Response feedback recorded', req.user, {
+          rating: updatedMessage.feedback.rating,
+          tag: updatedMessage.feedback.tag,
+          has_comment: Boolean(updatedMessage.feedback.text),
+          endpoint: updatedMessage.endpoint,
+        });
+      }
       res.json({
         messageId,
         conversationId,

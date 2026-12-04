@@ -1,6 +1,7 @@
 const express = require('express');
 const { logger } = require('@librechat/data-schemas');
 const { generateCheckAccess } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const { PermissionTypes, Permissions } = require('librechat-data-provider');
 const {
   updateTagsForConversation,
@@ -52,6 +53,7 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const tag = await createConversationTag(req.user.id, req.body);
+    trackEvent('Bookmark created', req.user, { has_description: Boolean(req.body?.description) });
     res.status(200).json(tag);
   } catch (error) {
     logger.error('Error creating conversation tag:', error);
@@ -114,6 +116,9 @@ router.put('/convo/:conversationId', async (req, res) => {
       req.params.conversationId,
       req.body.tags,
     );
+    trackEvent('Conversation bookmarked', req.user, {
+      tag_count: Array.isArray(req.body.tags) ? req.body.tags.length : 0,
+    });
     res.status(200).json(conversationTags);
   } catch (error) {
     logger.error('Error updating conversation tags', error);

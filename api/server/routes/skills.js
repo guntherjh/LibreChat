@@ -10,6 +10,7 @@ const {
   generateCheckAccess,
   restoreTenantContextFromReq,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { logger } = require('@librechat/data-schemas');
 const {
   PermissionBits,
@@ -182,7 +183,7 @@ router.post(
 );
 
 router.get('/', maybeStartRequestSkillSync, handlers.list);
-router.post('/', checkSkillCreate, handlers.create);
+router.post('/', checkSkillCreate, trackOnSuccess('Skill created'), handlers.create);
 
 router.get(
   '/:id',
@@ -194,6 +195,7 @@ router.patch(
   '/:id',
   checkSkillCreate,
   canAccessSkillResource({ requiredPermission: PermissionBits.EDIT }),
+  trackOnSuccess('Skill updated', { properties: (req) => ({ skill_id: req.params.id }) }),
   handlers.patch,
 );
 

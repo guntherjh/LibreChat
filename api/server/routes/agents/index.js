@@ -32,6 +32,7 @@ const {
   generationRetryLimiter,
   startSseKeepalive,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { createSseStreamTelemetry } = require('@librechat/api/telemetry');
 const { logger } = require('@librechat/data-schemas');
 const {
@@ -192,6 +193,13 @@ router.post(
   chatConfigMiddleware,
   ...(isEnabled(LIMIT_MESSAGE_IP) ? [messageIpLimiter] : []),
   ...(isEnabled(LIMIT_MESSAGE_USER) ? [messageUserLimiter] : []),
+  trackOnSuccess('Review decision submitted', {
+    properties: (req) => ({
+      decision: req.body?.decisions?.[0]?.decision,
+      decision_count: req.body?.decisions?.length ?? 0,
+      answered: req.body?.answer != null || req.body?.answers != null,
+    }),
+  }),
   submitBackgroundResponseReview,
 );
 router.post(

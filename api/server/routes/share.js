@@ -27,6 +27,7 @@ const {
   resolveDownloadPath,
   prepareResultToolCallPreviews,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   logger,
   runAsSystem,
@@ -441,7 +442,9 @@ if (allowSharedLinks) {
         if (!result) {
           return res.status(404).json({ message: 'Shared conversation not found' });
         }
-        return res.status(201).json(await previewToolCalls(result));
+        const forked = await previewToolCalls(result);
+        trackEvent('Shared conversation continued', req.user);
+        return res.status(201).json(forked);
       } catch (error) {
         if (isContentFilterError(error)) {
           return res.status(error.statusCode).json(error.body);
@@ -677,6 +680,11 @@ router.post(
       );
       if (created) {
         await grantCreationPermissions(created._id, req.user.id, grantPublic, expiredAt);
+        trackEvent('Shared link created', req.user, {
+          is_public: grantPublic,
+          snapshot_files: snapshotFiles,
+          has_expiration: expiredAt != null,
+        });
         res.status(200).json(created);
       } else {
         res.status(404).end();
@@ -750,6 +758,7 @@ router.patch(
         return res.status(404).end();
       }
 
+      trackEvent('Shared link updated', req.user, { snapshot_files: snapshotFiles });
       return res.status(200).json(updatedShare);
     } catch (error) {
       if (isContentFilterError(error)) {

@@ -9,6 +9,7 @@ const {
   contentFilterUninspectableResponse,
   getBlockedUninspectableFileField,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const { getStrategyFunctions } = require('~/server/services/Files/strategies');
 const { resizeAvatar } = require('~/server/services/Files/images/avatar');
 const { getFileStrategy } = require('~/server/utils/getFileStrategy');
@@ -57,6 +58,7 @@ router.post('/', async (req, res) => {
       tenantId: req.user.tenantId,
     });
 
+    trackEvent('Avatar updated', req.user, { file_type: req.file.mimetype });
     res.json({ url });
   } catch (error) {
     const message = 'An error occurred while uploading the profile picture';

@@ -138,4 +138,33 @@ describe('issuePasswordReset', () => {
     expect(loggedText()).not.toContain(secret);
     expect(loggedText()).not.toContain(hash);
   });
+
+  it('reports a delivered link to onSent without changing the response', async () => {
+    const onSent = jest.fn();
+
+    await expect(issuePasswordReset(createDeps(), { ...input, onSent })).resolves.toEqual(response);
+
+    expect(onSent).toHaveBeenCalledWith(input.user);
+  });
+
+  it.each([
+    ['an unknown account', { user: null }],
+    ['disabled email', { emailEnabled: false }],
+  ])('does not call onSent for %s', async (_case, overrides) => {
+    const onSent = jest.fn();
+
+    await issuePasswordReset(createDeps(), { ...input, ...overrides, onSent });
+
+    expect(onSent).not.toHaveBeenCalled();
+  });
+
+  it('does not call onSent when delivery fails', async () => {
+    const deps = createDeps();
+    const onSent = jest.fn();
+    deps.sendEmail.mockRejectedValue(new Error('SMTP unavailable'));
+
+    await issuePasswordReset(deps, { ...input, onSent });
+
+    expect(onSent).not.toHaveBeenCalled();
+  });
 });

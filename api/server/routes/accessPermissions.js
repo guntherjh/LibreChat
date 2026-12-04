@@ -7,6 +7,7 @@ const {
   PermissionBits,
 } = require('librechat-data-provider');
 const { createAgentAdminPermissionAccess, isAgentPermissionsAdmin } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   getUserEffectivePermissions,
   getAllEffectivePermissions,
@@ -204,6 +205,14 @@ router.put(
   checkSharePublicAccess,
   rejectSharedLinkOwnerPermissionChanges,
   configMiddleware,
+  trackOnSuccess('Sharing permissions updated', {
+    properties: (req) => ({
+      resource_type: req.params.resourceType,
+      granted_count: Array.isArray(req.body?.updated) ? req.body.updated.length : 0,
+      removed_count: Array.isArray(req.body?.removed) ? req.body.removed.length : 0,
+      is_public: req.body?.public === true,
+    }),
+  }),
   updateResourcePermissions,
 );
 

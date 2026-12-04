@@ -24,6 +24,12 @@
         "default": "./dist/telemetry.cjs"
       }
     },
+    "./pendo": {
+      "require": {
+        "types": "./dist/pendo.d.cts",
+        "default": "./dist/pendo.cjs"
+      }
+    },
     "./credentials": {
       "require": {
         "types": "./dist/credentials.d.cts",
