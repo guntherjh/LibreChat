@@ -52,6 +52,7 @@ import ChatSettingsProvider from './ChatSettings';
 import { useHealthCheck } from '~/data-provider';
 import Settings from '~/components/Nav/Settings';
 import { Banner } from '~/components/Banners';
+import usePendo from '~/hooks/usePendo';
 import ChatRecord from './Record';
 import store from '~/store';
 
@@ -67,6 +68,12 @@ function ReplyNotifications() {
 /** Isolates the route subscription that keeps the routed conversation's history cached. */
 function MessagesRetention() {
   useMessagesRetention();
+  return null;
+}
+
+/** Isolates the Pendo identity so balance and terms refetches re-render only this node. */
+function PendoIdentity() {
+  usePendo();
   return null;
 }
 
@@ -250,6 +257,7 @@ function RootLayout() {
               <KeyboardShortcutsProvider />
               <ReplyNotifications />
               <MessagesRetention />
+              <PendoIdentity />
               <AnalyticsConsent
                 gtmId={config?.analyticsGtmId}
                 consentRequired={config?.interface?.analyticsConsent !== false}
