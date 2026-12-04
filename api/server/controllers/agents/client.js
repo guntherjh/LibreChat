@@ -1,3 +1,4 @@
+const { setContext } = require('pendo-server-sdk');
 const { GraphEvents } = require('@librechat/agents');
 const { getMCPRequestContext } = require('~/server/services/MCPRequestContext');
 require('events').EventEmitter.defaultMaxListeners = 100;
@@ -3698,12 +3699,23 @@ class AgentClient extends BaseClient {
 
   /** @type {sendCompletion} */
   async sendCompletion(payload, opts = {}) {
-    await this.chatCompletion({
-      payload,
-      onProgress: opts.onProgress,
-      userMCPAuthMap: opts.userMCPAuthMap,
-      abortController: opts.abortController,
-    });
+    /** Pendo Agent Analytics: the turn runs in this agent's own context, overriding the
+     *  process default agent id that `init()` in api/server/index.js carries. */
+    await setContext(
+      {
+        agentId: 'MTpJJ0DFZym4tKEe6ZI4myFhWzA',
+        visitorId: this.options.req?.user?.id, // TODO: map to the visitor id your Pendo web snippet uses
+        accountId: this.options.req?.user?.tenantId, // TODO: map to the Pendo account id
+        conversationId: this.conversationId,
+      },
+      () =>
+        this.chatCompletion({
+          payload,
+          onProgress: opts.onProgress,
+          userMCPAuthMap: opts.userMCPAuthMap,
+          abortController: opts.abortController,
+        }),
+    );
 
     const completion = filterMalformedContentParts(this.contentParts);
     if (this.isCompactionTurn()) {
