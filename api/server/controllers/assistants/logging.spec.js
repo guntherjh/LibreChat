@@ -10,6 +10,7 @@ const mockUpdateAssistantDoc = jest.fn();
 
 jest.mock('@librechat/data-schemas', () => ({ logger: mockLogger }));
 jest.mock('@librechat/api', () => ({
+  trackEvent: jest.fn(),
   createAssistantRetriever: jest.fn(() => jest.fn()),
   resolveAssistantToolPermissions: jest.fn(async () => () => true),
 }));

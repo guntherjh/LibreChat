@@ -243,6 +243,7 @@ module.exports = {
     deleteOwnedAgentCheckpoints,
     openCheckpointDeletion,
     isConversationImportError: jest.fn((error) => error?.name === 'ConversationImportError'),
+    trackEvent: jest.fn(),
     ...overrides,
   }),
 

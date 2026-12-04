@@ -56,6 +56,7 @@ const {
   authorizeAgentRestore,
   applySdkAgentBindingWrite,
   getSdkAgentWriteErrorStatus,
+  trackEvent,
 } = require('@librechat/api');
 const {
   Time,
@@ -941,6 +942,13 @@ const createAgentHandler = async (req, res) => {
       );
     }
 
+    trackEvent('Agent created', req.user, {
+      agent_id: agent.id,
+      provider: agent.provider,
+      model: agent.model,
+      tool_count: tools.length,
+      category: agent.category,
+    });
     res.status(201).json(agent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1451,6 +1459,14 @@ const updateAgentHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    if (Object.keys(updateData).length > 0) {
+      trackEvent('Agent updated', req.user, {
+        agent_id: id,
+        version: updatedAgent.version,
+        provider: updatedAgent.provider,
+        model: updatedAgent.model,
+      });
+    }
     return res.json(presentedAgent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1758,6 +1774,11 @@ const duplicateAgentHandler = async (req, res) => {
       agent: newAgent,
     });
 
+    trackEvent('Agent duplicated', req.user, {
+      agent_id: newAgent.id,
+      source_agent_id: id,
+      action_count: newActionsList.length,
+    });
     return res.status(201).json({
       agent: presentedAgent,
       actions: newActionsList,
@@ -1787,6 +1808,7 @@ const deleteAgentHandler = async (req, res) => {
       return res.status(404).json({ error: 'Agent not found' });
     }
     await db.deleteAgent({ id });
+    trackEvent('Agent deleted', req.user, { agent_id: id });
     return res.json({ message: 'Agent deleted' });
   } catch (error) {
     logger.error('[/Agents/:id] Error deleting Agent', error);
@@ -2283,6 +2305,10 @@ const revertAgentVersionHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    trackEvent('Agent version restored', req.user, {
+      agent_id: id,
+      version_index: Number(version_index),
+    });
     return res.json(presentedAgent);
   } catch (error) {
     logger.error('[/agents/:id/revert] Error reverting Agent version', error);

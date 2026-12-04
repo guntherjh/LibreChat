@@ -25,6 +25,7 @@ import { runBounded } from '~/agents/instructions/linked';
 import { formatPromptGroupsResponse } from './format';
 import { getSafeErrorMetadata } from '~/utils';
 import { isPromptStoreError } from './errors';
+import { trackEvent } from '~/pendo';
 
 /** Same rule as the admin Langfuse route's `promptVersionQuerySchema`
  *  (`admin/langfuse.ts`): an absent query param resolves `production`. Parses
@@ -395,6 +396,12 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent('Prompt created', req.user, {
+          group_id: result.value.group._id,
+          category: result.value.group.category,
+          prompt_type: result.value.prompt?.type,
+          has_command: Boolean(result.value.group.command),
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -414,6 +421,10 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!result.ok) {
           return sendRejection(res, result.error);
         }
+        trackEvent('Prompt version saved', req.user, {
+          group_id: result.value.prompt.groupId,
+          prompt_type: result.value.prompt.type,
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -430,7 +441,9 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (!isValidObjectIdString(groupId)) {
           return res.status(400).send({ error: 'Invalid groupId' });
         }
-        return res.status(200).send(await service.incrementPromptGroupUsage(groupId));
+        const usage = await service.incrementPromptGroupUsage(groupId);
+        trackEvent('Prompt used', req.user, { group_id: groupId });
+        return res.status(200).send(usage);
       } catch (error) {
         logger.error('[recordPromptUsage]', error);
         const message = error instanceof Error ? error.message : undefined;
@@ -478,6 +491,10 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         if (result.groupId) {
           await clearLinkedPromptCache(deps, req, result.groupId, []);
         }
+        trackEvent('Prompt made production', req.user, {
+          group_id: result.groupId,
+          prompt_id: param(req, 'promptId'),
+        });
         return res.status(200).send(result.value);
       } catch (error) {
         logger.error(error);
@@ -581,6 +598,7 @@ export function createPromptHandlers(deps: PromptHandlersDeps): PromptHandlers {
         }
         const { promptIds, ...value } = result.value;
         await clearLinkedPromptCache(deps, req, groupId, promptIds ?? []);
+        trackEvent('Prompt deleted', req.user, { group_id: groupId });
         return res.send(value);
       } catch (error) {
         logger.error('Error deleting prompt group', error);

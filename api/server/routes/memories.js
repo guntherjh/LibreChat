@@ -8,6 +8,7 @@ const {
   blockFilteredMemoryContent,
   projectStoredMemories,
   createMemoryManagementHandlers,
+  trackEvent,
 } = require('@librechat/api');
 const {
   PermissionTypes,
@@ -252,6 +253,10 @@ router.post('/', createMemoryMiddleware, async (req, res) => {
     const updatedMemories = await getUserMemories({ userId: req.user.id, agentId });
     const newMemory = updatedMemories.find((m) => m.key === key.trim());
 
+    trackEvent('Memory created', req.user, {
+      agent_scoped: agentId != null,
+      token_count: tokenCount,
+    });
     res.status(201).json({ created: true, memory: newMemory });
   } catch (error) {
     if (error.message && error.message.includes('already exists')) {
@@ -403,6 +408,10 @@ router.patch('/:key', updateMemoryMiddleware, async (req, res) => {
     const updatedMemories = await getUserMemories({ userId: req.user.id, agentId });
     const updatedMemory = updatedMemories.find((m) => m.key === newKey);
 
+    trackEvent('Memory updated', req.user, {
+      agent_scoped: agentId != null,
+      key_changed: newKey !== urlKey,
+    });
     res.json({ updated: true, memory: updatedMemory });
   } catch (error) {
     res.status(500).json({ error: error.message });

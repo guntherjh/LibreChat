@@ -12,6 +12,7 @@ const {
   resolveAssistantAvatarIdentity,
   commitAssistantAvatar,
   createAssistantRetriever,
+  trackEvent,
 } = require('@librechat/api');
 const { FileContext } = require('librechat-data-provider');
 const {
@@ -154,6 +155,12 @@ const createAssistant = async (req, res) => {
       assistantId: assistant.id,
       toolCount: assistantData.tools.length,
       hasConversationStarters: Array.isArray(document.conversation_starters),
+    });
+    trackEvent('Assistant created', req.user, {
+      assistant_id: assistant.id,
+      endpoint,
+      model: assistant.model,
+      tool_count: assistantData.tools.length,
     });
     res.status(201).json(assistant);
   } catch (error) {

@@ -4,6 +4,7 @@ import type { AppConfig, ConversationMethods, IConversation } from '@librechat/d
 import type { Response } from 'express';
 import type { ServerRequest } from '~/types';
 import { getSafeErrorMetadata } from '~/utils/errors';
+import { trackEvent } from '~/pendo';
 
 type ArchiveAllHandlerDependencies = Pick<ConversationMethods, 'archiveAllConvos'>;
 
@@ -25,7 +26,7 @@ type ArchiveDependencies = Pick<ConversationMethods, 'saveConvo' | 'getConvoRete
 
 type ArchiveRequest = {
   body?: { arg?: { conversationId?: unknown; isArchived?: unknown } };
-  user?: { id: string };
+  user?: { id: string; tenantId?: string };
   config?: Pick<AppConfig, 'interfaceConfig'>;
   /** `undefined` when the access check trusted its cached marker and read nothing. */
   resolvedConversation?: Pick<IConversation, 'isTemporary' | 'expiredAt'> | null;
@@ -91,6 +92,9 @@ export function createArchiveHandler(
       }
       if ('message' in saved) {
         throw new Error('Conversation archive persistence failed');
+      }
+      if (isArchived) {
+        trackEvent('Conversation archived', req.user, { conversation_id: conversationId });
       }
 
       return res.status(200).json(saved);

@@ -73,6 +73,7 @@ const {
   isTemporaryTurn,
   getPreliminaryResponseMessageId,
   describeCreatedTurn,
+  trackEvent,
 } = require('@librechat/api');
 const { disposeClient } = require('~/server/cleanup');
 const {
@@ -1875,6 +1876,14 @@ const ResumableAgentController = async (req, res, next, initializeClient, addTit
         return;
       }
       generationStartResponseSent = true;
+      trackEvent('Message sent', req.user, {
+        endpoint: endpointOption?.endpoint,
+        new_conversation: isNewConvo,
+        regenerate: isRegenerate === true,
+        continued: isContinued === true,
+        scheduled: isScheduledFire,
+        agent_trigger: req._isAgentTrigger === true,
+      });
       sendGenerationJson(
         res,
         200,

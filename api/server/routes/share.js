@@ -26,6 +26,7 @@ const {
   traceIdForMessage,
   resolveDownloadPath,
   prepareResultToolCallPreviews,
+  trackEvent,
 } = require('@librechat/api');
 const {
   logger,
@@ -441,6 +442,10 @@ if (allowSharedLinks) {
         if (!result) {
           return res.status(404).json({ message: 'Shared conversation not found' });
         }
+        trackEvent('Shared conversation continued', req.user, {
+          share_id: req.params.shareId,
+          from_message: req.body?.targetMessageIndex != null,
+        });
         return res.status(201).json(await previewToolCalls(result));
       } catch (error) {
         if (isContentFilterError(error)) {
@@ -677,6 +682,13 @@ router.post(
       );
       if (created) {
         await grantCreationPermissions(created._id, req.user.id, grantPublic, expiredAt);
+        trackEvent('Shared link created', req.user, {
+          conversation_id: req.params.conversationId,
+          public: grantPublic,
+          snapshot_files: snapshotFiles,
+          has_expiration: expiredAt != null,
+          target_message: targetMessageId !== undefined,
+        });
         res.status(200).json(created);
       } else {
         res.status(404).end();
@@ -771,6 +783,7 @@ router.delete('/:shareId', requireJwtAuth, async (req, res) => {
       return res.status(404).json({ message: 'Share not found' });
     }
 
+    trackEvent('Shared link deleted', req.user, { share_id: req.params.shareId });
     return res.status(200).json(result);
   } catch (error) {
     logger.error('Error deleting shared link:', error);

@@ -6,6 +6,7 @@ import { extractConversationTitleContent } from '~/protection/adapters/submissio
 import { contentFilterBlockResponse } from '~/middleware/contentFilter';
 import { inspectContent } from '~/protection/runtime';
 import { getSafeErrorMetadata } from '~/utils/errors';
+import { trackEvent } from '~/pendo';
 
 export function getConversationTitleCapabilities(
   config?: AppConfig['interfaceConfig'],
@@ -89,6 +90,10 @@ export function createRenameConversationHandler(
       );
       if (saved == null) return res.status(404).json({ error: 'conversation_not_found' });
       if ('message' in saved) throw new Error('Conversation rename persistence failed');
+      trackEvent('Conversation renamed', req.user, {
+        conversation_id: conversationId,
+        title_length: sanitizedTitle.length,
+      });
       return res.status(201).json(saved);
     } catch (error) {
       deps.logger.error('[rename] Conversation title update failed', getSafeErrorMetadata(error));
