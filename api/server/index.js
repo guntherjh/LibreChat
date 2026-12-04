@@ -1,6 +1,16 @@
 require('../config/credentials');
 
 const telemetry = require('./telemetry');
+const pendo = require('pendo-server-sdk');
+
+/** Pendo Agent Analytics: after the OpenTelemetry setup above, so it attaches to that provider. */
+pendo.init({
+  apiKey: 'ab55f4c5-33e9-4387-8652-c396a9931371',
+  agentId: 'IZUtNyrgb1Z8USEh9rEc5V_NTbY',
+  endpoint: 'https://app.pendo-security.pendo-dev.com',
+  autoPatch: true,
+});
+
 const fs = require('fs');
 const path = require('path');
 require('module-alias')({ base: path.resolve(__dirname, '..') });
@@ -502,6 +512,17 @@ const startServer = async () => {
   app.use('/api/balance', routes.balance);
   app.use('/api/models', routes.models);
   app.use('/api/config', preAuthTenantMiddleware, optionalJwtAuth, routes.config);
+  app.use(
+    ['/api/assistants/v1/chat', '/api/assistants/v2/chat'],
+    pendo.middleware((req) => ({
+      // TODO: map to the visitor id your Pendo web snippet uses (`req.user` is set later)
+      visitorId: req.get('x-user-id'),
+      // TODO: map to the Pendo account id
+      accountId: req.get('x-account-id'),
+      // TODO: a new conversation has no id yet; its chat controller creates one
+      conversationId: req.body?.conversationId,
+    })),
+  );
   app.use('/api/assistants', routes.assistants);
   app.use('/api/files', await routes.files.initialize());
   app.use(
@@ -631,6 +652,8 @@ const startServer = async () => {
     requestTimeout: server.requestTimeout,
   });
 
+  /** Flushes buffered Pendo events before the SIGTERM/SIGINT graceful shutdown exits. */
+  registerShutdownTask('pendo agent analytics', () => pendo.shutdown(), { priority: -100 });
   setupGracefulShutdown(server);
 };
 
