@@ -40,6 +40,7 @@ const {
   PASSWORD_RESET_REQUEST_MESSAGE,
   getOpenIDAppAccessToken,
   getOpenIDBearerAudiences,
+  trackEvent,
 } = require('@librechat/api');
 const {
   findUser,
@@ -382,6 +383,7 @@ const verifyEmail = async (req) => {
 
   await deleteTokens(getEmailVerificationTokenDeleteQuery(emailVerificationData));
   logger.info(`[verifyEmail] Email verification successful [User ID: ${user._id}]`);
+  trackEvent('Email verified', updatedUser);
   return { message: 'Email verification was successful', status: 'success' };
 };
 
@@ -395,7 +397,7 @@ const verifyEmail = async (req) => {
  *
  * @param {IUser} user <email, password, name, username>
  * @param {Partial<IUser>} [additionalData={}] Trusted server-provided fields, such as CLI overrides.
- * @returns {Promise<{status: number, message: string, user?: IUser}>}
+ * @returns {Promise<{status: number, message: string, userCreated?: boolean, user?: {id: string, tenantId?: string, role: string}}>}
  */
 const registerUser = async (user, additionalData = {}) => {
   const result = registerSchema.safeParse(user);
@@ -474,7 +476,12 @@ const registerUser = async (user, additionalData = {}) => {
     /** `userCreated` separates this from the identical 200 returned when the email is
      * already in use, so a caller can act on an account having actually been created
      * without the response body revealing which of the two happened. */
-    return { status: 200, message: genericVerificationMessage, userCreated: true };
+    return {
+      status: 200,
+      message: genericVerificationMessage,
+      userCreated: true,
+      user: { id: newUserId.toString(), tenantId: newUser.tenantId, role },
+    };
   } catch (err) {
     logger.error('[registerUser] Error in registering user:', getSafeErrorMetadata(err));
     if (newUserId) {

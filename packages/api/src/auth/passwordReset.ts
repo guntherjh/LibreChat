@@ -6,6 +6,7 @@ import { createPasswordResetUpdate } from './passwordResetUpdate';
 import { restampRetirementCutoff } from './twoFactor';
 import { clearSessionHintCookie } from '~/oauth/csrf';
 import { EMAIL_CHANGE_TOKEN_TYPE } from './email';
+import { trackEvent } from '~/pendo';
 
 /** The stored reset token, in both the typed shape and the untyped legacy one. */
 export interface PasswordResetToken {
@@ -150,6 +151,7 @@ export function createResetPasswordController(deps: PasswordResetControllerDeps)
     }
 
     /** From here the password has changed: retirement runs on every path. */
+    trackEvent('Password reset completed', { id: userId });
     const retired = await retireCredentials(userId, result.credentialsChangedAt);
     clearSessionHintCookie(res);
     if (!retired || !result.tokenConsumed) {

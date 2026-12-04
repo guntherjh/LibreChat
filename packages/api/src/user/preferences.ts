@@ -7,6 +7,7 @@ import type { StatefulCodeEnvironment } from 'librechat-data-provider';
 import type { IUser } from '@librechat/data-schemas';
 import type { Response } from 'express';
 import type { ServerRequest } from '~/types';
+import { trackEvent } from '~/pendo';
 
 interface UserPreferencesBody {
   statefulCodeEnvironment?: string;
@@ -59,6 +60,7 @@ export function createUserPreferencesHandler(
         return res.status(404).json({ message: 'User not found' });
       }
 
+      trackEvent('Preferences saved', updatedUser, { stateful_code_environment: environment });
       return res.status(200).json({
         updated: true,
         preferences: {

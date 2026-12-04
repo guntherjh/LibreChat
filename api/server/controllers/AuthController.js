@@ -22,6 +22,7 @@ const {
   clearSessionHintCookie,
   getOpenIDBearerAudiences,
   selectReusableOpenIDBearer,
+  trackEvent,
 } = require('@librechat/api');
 const {
   requestPasswordReset,
@@ -82,6 +83,12 @@ const registrationController = async (req, res) => {
           getSafeErrorMetadata(error),
         );
       }
+    }
+    if (response.userCreated === true) {
+      trackEvent('Account registered', response.user, {
+        role: response.user?.role,
+        invited: req.invite?.token != null,
+      });
     }
     res.status(status).send({ message });
   } catch (err) {

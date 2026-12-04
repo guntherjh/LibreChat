@@ -8,6 +8,7 @@ import type { ProjectedStoredMemory } from './protection';
 import { extractMemoryContent } from '../protection/adapters/submissions';
 import { contentFilterBlockResponse } from '../middleware/contentFilter';
 import { inspectContent } from '../protection/runtime';
+import { trackEvent } from '../pendo';
 
 interface MemoryUpdateBody {
   key?: string;
@@ -26,7 +27,7 @@ interface MemoryRequestConfig {
 }
 
 type MemoryRequest = Request<{ id: string }, object, MemoryUpdateBody, MemoryQuery> & {
-  user?: { id?: string };
+  user?: { id?: string; tenantId?: string };
   config?: MemoryRequestConfig;
 };
 
@@ -123,6 +124,10 @@ export function createMemoryManagementHandlers(deps: MemoryManagementHandlersDep
       }
 
       const [memory] = deps.projectStoredMemories([result.memory], req.config?.filters);
+      trackEvent('Memory updated', req.user, {
+        agent_scoped: getAgentId(req.query.agentId) != null,
+        key_changed: key != null,
+      });
       return res.status(200).json({ updated: true, memory });
     } catch (_error) {
       return res.status(500).json({ error: 'Failed to update memory.' });

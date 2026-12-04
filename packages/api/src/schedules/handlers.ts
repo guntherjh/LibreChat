@@ -35,6 +35,7 @@ import {
 import { ScheduleMCPError, getScheduleMCPFailureCode } from './mcp';
 import { ScheduleMCPConsentError } from './authorization/service';
 import { resolveScheduleProjectId } from './types';
+import { trackEvent } from '~/pendo';
 
 export interface SchedulesHandlersDeps {
   preflightMCP: ScheduleMCPPreflight;
@@ -756,6 +757,15 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
     }
     const id = `sched_${randomUUID()}`;
     const { authorization, ...fields } = parsed.data;
+    const trackCreated = () =>
+      trackEvent('Schedule created', user, {
+        schedule_id: id,
+        frequency: parsed.data.cadence.frequency,
+        target: parsed.data.target,
+        enabled: parsed.data.enabled,
+        file_count: parsed.data.file_ids?.length ?? 0,
+        in_project: parsed.data.chatProjectId != null,
+      });
     /**
      * Where consent is on, a schedule is authorized as it is created: the grant is written
      * in the same insert. One created without a choice needs authorization from the start,
@@ -944,6 +954,7 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
         if (rolledBack === 'kept') {
           const current = await deps.methods.getScheduleById(id, user.id);
           if (current != null) {
+            trackCreated();
             res.status(201).json(toWireSchedule(current, limits));
             return;
           }
@@ -968,10 +979,12 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
         logger.warn(`[schedules] create for ${id} left unarmed after a concurrent edit`);
       }
       logger.info(`[schedules] created ${id} for user ${user.id}`);
+      trackCreated();
       res.status(201).json(toWireSchedule(current, limits));
       return;
     }
     logger.info(`[schedules] created ${id} for user ${user.id}`);
+    trackCreated();
     res.status(201).json(toWireSchedule(created, limits));
   }
 
@@ -1349,6 +1362,10 @@ export function createSchedulesHandlers(deps: SchedulesHandlersDeps): SchedulesH
       });
       return;
     }
+    trackEvent('Schedule run started', requestUser(req), {
+      schedule_id: schedule.id,
+      frequency: schedule.cadence?.frequency,
+    });
     res.json({ scheduleId: schedule.id, conversationId: result.conversationId, status: 'started' });
   }
 

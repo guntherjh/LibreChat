@@ -23,6 +23,7 @@ import { grandfatherLegacyEmailVerification } from '~/auth/verification';
 import { createAdminAuditEmitter } from '~/admin/audit';
 import { resolveStrictAppConfig } from '~/app/service';
 import { comparePassword } from '~/auth/password';
+import { trackEvent } from '~/pendo';
 import { isEnabled } from '~/utils';
 
 const MAX_PASSKEY_NAME_LENGTH = 60;
@@ -489,6 +490,11 @@ export function createPasskeyHandlers(deps: PasskeyHandlersDeps): PasskeyHandler
       }
 
       await auditRegistered();
+      trackEvent('Passkey registered', req.user, {
+        device_type: verified.deviceType,
+        backed_up: verified.backedUp,
+        passkey_count: countAfterWrite,
+      });
       return res.status(201).json({ passkey: serializePasskey(passkey) });
     } catch (err) {
       if (isDuplicateKeyError(err as MongoWriteError)) {

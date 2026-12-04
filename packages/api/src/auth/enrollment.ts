@@ -28,6 +28,7 @@ import {
 import { getAuthorizingCredential } from './gates';
 import { sanitizeUserForResponse } from './user';
 import { clearCloudFrontCookies } from '~/cdn';
+import { trackEvent } from '~/pendo';
 
 type LoginChallengeBody = { tempToken?: string; token?: string; backupCode?: string };
 type SetupBody = { token?: string };
@@ -546,6 +547,9 @@ export function createOptInTwoFactorConfirmation(deps: OptInConfirmationDependen
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
+      trackEvent('Two-factor enrollment completed', user, {
+        backup_codes: Boolean(user.pendingBackupCodes?.length),
+      });
       return res.status(200).json({ token: authToken, user: sanitizeUser(promoted) });
     } catch (err) {
       logger.error('[confirm2FA]', err);

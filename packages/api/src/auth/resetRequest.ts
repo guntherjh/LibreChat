@@ -1,6 +1,7 @@
 import { logger } from '@librechat/data-schemas';
 import type { UserDocumentId } from './verification';
 import { getSafeErrorMetadata } from '../utils/errors';
+import { trackEvent } from '../pendo';
 
 export const PASSWORD_RESET_REQUEST_MESSAGE: string =
   'If an account with that email exists, a password reset link has been sent to it.';
@@ -10,6 +11,7 @@ interface PasswordResetRecipient {
   email: string;
   name?: string;
   username?: string;
+  tenantId?: string;
 }
 
 interface ResetTokenQuery {
@@ -97,5 +99,6 @@ export async function issuePasswordReset(
   }
 
   logger.info(`[requestPasswordReset] Link emailed. [User ID: ${user._id}]`);
+  trackEvent('Password reset email sent', user);
   return { message: PASSWORD_RESET_REQUEST_MESSAGE };
 }

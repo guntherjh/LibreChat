@@ -122,6 +122,8 @@ export * from './tools';
 export * from './web';
 /* Langfuse */
 export * from './langfuse';
+/* Pendo */
+export * from './pendo';
 /* Traces */
 export * from './traces';
 /* Insights */

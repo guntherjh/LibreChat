@@ -6,6 +6,7 @@ const {
   createContentFilter,
   extractPresetContent,
   projectStoredPresets,
+  trackEvent,
 } = require('@librechat/api');
 const { getPresets, savePreset, deletePresets } = require('~/models');
 const { requireJwtAuth, configMiddleware } = require('~/server/middleware');
@@ -26,11 +27,18 @@ router.get('/', configMiddleware, async (req, res) => {
 
 router.post('/', configMiddleware, filterPresetContent, async (req, res) => {
   const update = req.body || {};
+  const isNew = !update?.presetId;
 
   update.presetId = update?.presetId || crypto.randomUUID();
 
   try {
     const preset = await savePreset(req.user.id, update);
+    trackEvent('Preset saved', req.user, {
+      endpoint: update.endpoint,
+      model: update.model,
+      is_new: isNew,
+      is_default: update.defaultPreset === true,
+    });
     res.status(201).json(preset);
   } catch (error) {
     logger.error('[/presets] error saving preset', error);

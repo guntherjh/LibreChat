@@ -50,6 +50,7 @@ import { DEFAULT_SKILL_IMPORT_LIMITS } from './limits';
 import { withSkillUploadIntent } from './intent';
 import { parseSkillMarkdown } from './parse';
 import { isBinaryBuffer } from './binary';
+import { trackEvent } from '~/pendo';
 
 const SKILL_MD = 'SKILL.md';
 
@@ -297,13 +298,17 @@ export function createImportHandler(deps: ImportSkillDeps) {
     const ext = path.extname(file.originalname).toLowerCase();
 
     try {
-      if (ext === '.md') {
-        return await handleMarkdown(req, res, deps, file);
+      if (ext !== '.md' && ext !== '.zip' && ext !== '.skill') {
+        return res.status(400).json({ error: `Unsupported file type: ${ext}` });
       }
-      if (ext === '.zip' || ext === '.skill') {
-        return await handleZip(req, res, deps, file);
+      const response =
+        ext === '.md'
+          ? await handleMarkdown(req, res, deps, file)
+          : await handleZip(req, res, deps, file);
+      if (response.statusCode === 201) {
+        trackEvent('Skill imported', req.user, { file_type: ext, file_size: file.size });
       }
-      return res.status(400).json({ error: `Unsupported file type: ${ext}` });
+      return response;
     } catch (error) {
       // Surface validation errors as 400 instead of generic 500
       if (isValidationError(error)) {

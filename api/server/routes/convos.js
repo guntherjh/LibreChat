@@ -53,6 +53,7 @@ const {
   GenerationJobManager,
   isStopConfirmed,
   withToolCallPreviews,
+  trackEvent,
 } = require('@librechat/api');
 const { logger } = require('@librechat/data-schemas');
 const { CacheKeys, EModelEndpoint } = require('librechat-data-provider');
@@ -654,6 +655,12 @@ router.delete('/', configMiddleware, async (req, res) => {
       );
     }
     await checkpointDeletion?.acknowledge();
+    if (dbResponse?.deletedCount > 0) {
+      trackEvent('Conversation deleted', req.user, {
+        deleted_count: dbResponse.deletedCount,
+        endpoint,
+      });
+    }
     res.status(201).json(dbResponse);
   } catch (error) {
     logger.error('Error clearing conversations', error);
@@ -727,6 +734,7 @@ router.post('/pin', validateConvoAccess, async (req, res) => {
       return res.status(404).json({ error: 'Conversation not found' });
     }
 
+    trackEvent('Conversation pinned', req.user, { conversation_id: conversationId, pinned });
     res.status(200).json(dbResponse);
   } catch (error) {
     logger.error('Error pinning conversation', error);
@@ -800,6 +808,10 @@ router.post(
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
       });
+      trackEvent('Conversations imported', req.user, {
+        file_size: req.file.size,
+        file_type: req.file.mimetype,
+      });
       res.status(201).json({ message: 'Conversation(s) imported successfully' });
     } catch (error) {
       if (isContentFilterError(error)) {
@@ -843,6 +855,12 @@ router.post('/fork', forkIpLimiter, forkUserLimiter, configMiddleware, async (re
         : { legacyPii: req.config.messageFilter.pii }),
     });
 
+    trackEvent('Conversation forked', req.user, {
+      conversation_id: conversationId,
+      option,
+      split_at_target: splitAtTarget === true,
+      exclude_files: excludeFiles === true,
+    });
     res.json(withToolCallPreviews(req, result));
   } catch (error) {
     if (isContentFilterError(error)) {
@@ -876,6 +894,7 @@ router.post(
           ? {}
           : { legacyPii: req.config.messageFilter.pii }),
       });
+      trackEvent('Conversation duplicated', req.user, { conversation_id: conversationId });
       res.status(201).json(withToolCallPreviews(req, result));
     } catch (error) {
       if (isContentFilterError(error)) {

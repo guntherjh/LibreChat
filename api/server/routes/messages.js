@@ -37,6 +37,7 @@ const {
   resolveMessagesPageSize,
   awaitPageSize,
   withMessageToolCallPreviews,
+  trackEvent,
 } = require('@librechat/api');
 const subagentThreadTaskStore = require('~/server/services/Endpoints/agents/subagentThreadStore');
 const { getAppConfig } = require('~/server/services/Config');
@@ -694,6 +695,11 @@ router.put('/:conversationId/:messageId', messageMutationMiddleware, async (req,
         conversationId,
         messageId,
       });
+      trackEvent('Message edited', req.user, {
+        conversation_id: conversationId,
+        part_type: 'text',
+        is_created_by_user: message.isCreatedByUser === true,
+      });
       return res.status(200).json(result);
     }
 
@@ -755,6 +761,11 @@ router.put('/:conversationId/:messageId', messageMutationMiddleware, async (req,
       ctx: reqCtx,
       conversationId,
       messageId,
+    });
+    trackEvent('Message edited', req.user, {
+      conversation_id: conversationId,
+      part_type: currentPartType,
+      is_created_by_user: message.isCreatedByUser === true,
     });
     return res.status(200).json(result);
   } catch (error) {
@@ -821,6 +832,13 @@ router.put(
         messageId,
       });
 
+      trackEvent('Response feedback recorded', req.user, {
+        conversation_id: conversationId,
+        rating: feedbackResult?.data?.rating ?? 'removed',
+        tag: feedbackResult?.data?.tag,
+        has_text: Boolean(feedbackResult?.data?.text),
+        endpoint: updatedMessage.endpoint,
+      });
       res.json({
         messageId,
         conversationId,
