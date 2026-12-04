@@ -1,3 +1,4 @@
+const { trackEvent } = require('@librechat/api/pendo');
 const { updateUser, getUserById } = require('~/models');
 
 const MAX_FAVORITES = 50;
@@ -92,6 +93,11 @@ const updateFavoritesController = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    trackEvent(req.user, 'Favorites updated', {
+      agent_count: favorites.filter((favorite) => favorite?.agentId != null).length,
+      model_count: favorites.filter((favorite) => favorite?.model != null).length,
+      total_count: favorites.length,
+    });
     return res.status(200).json(user.favorites);
   } catch (error) {
     console.error('Error updating favorites:', error);

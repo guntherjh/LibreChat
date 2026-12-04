@@ -57,6 +57,7 @@ const {
   applySdkAgentBindingWrite,
   getSdkAgentWriteErrorStatus,
 } = require('@librechat/api');
+const { trackEvent } = require('@librechat/api/pendo');
 const {
   Time,
   Tools,
@@ -941,6 +942,11 @@ const createAgentHandler = async (req, res) => {
       );
     }
 
+    trackEvent(req.user, 'Agent created', {
+      provider: agent.provider,
+      model: agent.model,
+      tool_count: Array.isArray(agent.tools) ? agent.tools.length : 0,
+    });
     res.status(201).json(agent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1451,6 +1457,10 @@ const updateAgentHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    trackEvent(req.user, 'Agent updated', {
+      provider: updatedAgent.provider,
+      model: updatedAgent.model,
+    });
     return res.json(presentedAgent);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -1758,6 +1768,10 @@ const duplicateAgentHandler = async (req, res) => {
       agent: newAgent,
     });
 
+    trackEvent(req.user, 'Agent duplicated', {
+      provider: newAgent.provider,
+      action_count: newActionsList.length,
+    });
     return res.status(201).json({
       agent: presentedAgent,
       actions: newActionsList,
@@ -1787,6 +1801,7 @@ const deleteAgentHandler = async (req, res) => {
       return res.status(404).json({ error: 'Agent not found' });
     }
     await db.deleteAgent({ id });
+    trackEvent(req.user, 'Agent deleted', { provider: agent.provider });
     return res.json({ message: 'Agent deleted' });
   } catch (error) {
     logger.error('[/Agents/:id] Error deleting Agent', error);
@@ -2283,6 +2298,10 @@ const revertAgentVersionHandler = async (req, res) => {
       agent: updatedAgent,
     });
 
+    trackEvent(req.user, 'Agent version restored', {
+      version_index: Number(version_index),
+      version_count: existingAgent.versions?.length ?? 0,
+    });
     return res.json(presentedAgent);
   } catch (error) {
     logger.error('[/agents/:id/revert] Error reverting Agent version', error);

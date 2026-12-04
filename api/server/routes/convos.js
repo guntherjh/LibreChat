@@ -54,6 +54,7 @@ const {
   isStopConfirmed,
   withToolCallPreviews,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { logger } = require('@librechat/data-schemas');
 const { CacheKeys, EModelEndpoint } = require('librechat-data-provider');
 const {
@@ -525,7 +526,15 @@ async function deleteOwnerConversationPersistence(userId, filter, tenantId, chec
   return { ...result, conversationIds: targets };
 }
 
-router.delete('/', configMiddleware, async (req, res) => {
+/** Only a single-conversation delete counts; the bulk form is `All conversations cleared`. */
+const trackConvoDeleted = trackOnSuccess('Conversation deleted', {
+  properties: (req) => {
+    const { conversationId, endpoint } = req.body?.arg ?? {};
+    return typeof conversationId === 'string' && conversationId !== '' ? { endpoint } : null;
+  },
+});
+
+router.delete('/', configMiddleware, trackConvoDeleted, async (req, res) => {
   let filter = {};
   const { conversationId, source, thread_id, endpoint } = req.body?.arg ?? {};
 
@@ -661,7 +670,9 @@ router.delete('/', configMiddleware, async (req, res) => {
   }
 });
 
-router.delete('/all', configMiddleware, async (req, res) => {
+const trackConvosCleared = trackOnSuccess('All conversations cleared');
+
+router.delete('/all', configMiddleware, trackConvosCleared, async (req, res) => {
   try {
     const tenantId =
       typeof req.user.tenantId === 'string' && req.user.tenantId !== ''
@@ -696,16 +707,28 @@ router.delete('/all', configMiddleware, async (req, res) => {
  * @param {boolean} req.body.arg.isArchived - Whether to archive (true) or unarchive (false).
  * @returns {object} 200 - The updated conversation object.
  */
-router.post('/archive', configMiddleware, validateConvoAccess, archiveHandler);
+router.post(
+  '/archive',
+  configMiddleware,
+  validateConvoAccess,
+  trackOnSuccess('Conversation archived', {
+    properties: (req) => ({ archived: req.body?.arg?.isArchived === true }),
+  }),
+  archiveHandler,
+);
 
 /**
  * Archives every conversation currently visible to the user.
  * @route POST /archive/all
  * @returns {object} 200 - The number of conversations archived.
  */
-router.post('/archive/all', archiveAllHandler);
+router.post('/archive/all', trackOnSuccess('All conversations archived'), archiveAllHandler);
 
-router.post('/pin', validateConvoAccess, async (req, res) => {
+const trackConvoPinned = trackOnSuccess('Conversation pinned', {
+  properties: (req) => ({ pinned: req.body?.arg?.pinned === true }),
+});
+
+router.post('/pin', validateConvoAccess, trackConvoPinned, async (req, res) => {
   const { conversationId, pinned } = req.body?.arg ?? {};
 
   if (!conversationId) {
@@ -736,12 +759,18 @@ router.post('/pin', validateConvoAccess, async (req, res) => {
 
 router.post('/seen', validateConvoAccess, markConvoSeenHandler);
 
-router.post('/unread', validateConvoAccess, markConvoUnreadHandler);
+router.post(
+  '/unread',
+  validateConvoAccess,
+  trackOnSuccess('Conversation marked unread'),
+  markConvoUnreadHandler,
+);
 
 router.post(
   '/update',
   validateConvoAccess,
   configMiddleware,
+  trackOnSuccess('Conversation renamed'),
   createRenameConversationHandler({
     saveConvo: db.saveConvo,
     getConvo: db.getConvo,
@@ -787,6 +816,9 @@ router.post(
   configMiddleware,
   handleUpload,
   restoreTenantContextFromReq,
+  trackOnSuccess('Conversations imported', {
+    properties: (req) => ({ file_size_bytes: req.file?.size }),
+  }),
   async (req, res) => {
     try {
       /* TODO: optimize to return imported conversations and add manually */
@@ -822,6 +854,17 @@ router.post(
  * @param {express.Response<TForkConvoResponse>} res - Express response object.
  * @returns {Promise<void>} - The response after forking the conversation.
  */
+/** Registered ahead of the fork handler; it records the outcome once that handler answers. */
+router.post(
+  '/fork',
+  trackOnSuccess('Conversation forked', {
+    properties: (req) => ({
+      option: typeof req.body?.option === 'string' ? req.body.option : undefined,
+      split_at_target: req.body?.splitAtTarget === true,
+      exclude_files: req.body?.excludeFiles === true,
+    }),
+  }),
+);
 router.post('/fork', forkIpLimiter, forkUserLimiter, configMiddleware, async (req, res) => {
   try {
     /** @type {TForkConvoRequest} */
@@ -862,6 +905,7 @@ router.post(
   forkUserLimiter,
   configMiddleware,
   filterConversationTitle,
+  trackOnSuccess('Conversation duplicated'),
   async (req, res) => {
     const { conversationId, title } = req.body;
 

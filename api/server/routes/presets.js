@@ -7,6 +7,7 @@ const {
   extractPresetContent,
   projectStoredPresets,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { getPresets, savePreset, deletePresets } = require('~/models');
 const { requireJwtAuth, configMiddleware } = require('~/server/middleware');
 
@@ -24,7 +25,11 @@ router.get('/', configMiddleware, async (req, res) => {
   res.status(200).json(presets);
 });
 
-router.post('/', configMiddleware, filterPresetContent, async (req, res) => {
+const trackPresetSaved = trackOnSuccess('Preset saved', {
+  properties: (_req, body) => ({ endpoint: body?.endpoint }),
+});
+
+router.post('/', configMiddleware, filterPresetContent, trackPresetSaved, async (req, res) => {
   const update = req.body || {};
 
   update.presetId = update?.presetId || crypto.randomUUID();
@@ -38,7 +43,11 @@ router.post('/', configMiddleware, filterPresetContent, async (req, res) => {
   }
 });
 
-router.post('/delete', async (req, res) => {
+const trackPresetDeleted = trackOnSuccess('Preset deleted', {
+  properties: (req) => ({ all_presets: !req.body?.presetId }),
+});
+
+router.post('/delete', trackPresetDeleted, async (req, res) => {
   let filter = {};
   const { presetId } = req.body || {};
 

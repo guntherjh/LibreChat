@@ -32,6 +32,7 @@ const {
   generationRetryLimiter,
   startSseKeepalive,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { createSseStreamTelemetry } = require('@librechat/api/telemetry');
 const { logger } = require('@librechat/data-schemas');
 const {
@@ -631,7 +632,10 @@ router.post(
     getJob: (streamId) => GenerationJobManager.getJob(streamId),
   }),
 );
-router.post('/chat/abort', chatConfigMiddleware, async (req, res, next) => {
+const trackStopped = trackOnSuccess('Generation stopped', {
+  properties: (_req, body) => (body?.success === true ? {} : null),
+});
+router.post('/chat/abort', chatConfigMiddleware, trackStopped, async (req, res, next) => {
   logger.debug(`[AgentStream] ========== ABORT ENDPOINT HIT ==========`);
   logger.debug(`[AgentStream] Method: ${req.method}, Path: ${req.path}`);
 

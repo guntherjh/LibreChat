@@ -11,6 +11,7 @@ const {
   requireTwoFactorSetupAcknowledgementToken,
   requireTwoFactorSetupFinalizationToken,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   resetPasswordRequestController,
   resetPasswordController,
@@ -68,8 +69,17 @@ const getCloudFrontAuthCookieRefreshResult = (req, res) => {
 };
 
 const ldapAuth = !!process.env.LDAP_URL && !!process.env.LDAP_USER_SEARCH_BASE;
+/** A sign-in that still needs a 2FA step answers 200 without a session, so it is not counted. */
+const unlessTwoFactorPending = (properties) => (_req, body) =>
+  body?.twoFAPending === true ? null : properties;
+
 //Local
-router.post('/logout', middleware.requireJwtAuth, logoutController);
+router.post(
+  '/logout',
+  middleware.requireJwtAuth,
+  trackOnSuccess('User signed out'),
+  logoutController,
+);
 router.post(
   '/login',
   requirePreAuthTenantContext,
@@ -79,6 +89,9 @@ router.post(
   middleware.checkBan,
   middleware.validateEmailLogin,
   ldapAuth ? middleware.requireLdapAuth : middleware.requireLocalAuth,
+  trackOnSuccess('User signed in', {
+    properties: unlessTwoFactorPending({ method: ldapAuth ? 'ldap' : 'local' }),
+  }),
   setBalanceConfig,
   loginController,
 );
@@ -111,6 +124,7 @@ router.post(
   middleware.resetPasswordLimiter,
   middleware.checkBan,
   middleware.validatePasswordReset,
+  trackOnSuccess('Password reset requested'),
   resetPasswordRequestController,
 );
 router.post(
@@ -119,6 +133,9 @@ router.post(
   middleware.resetPasswordSubmissionLimiter,
   middleware.checkBan,
   middleware.validatePasswordReset,
+  trackOnSuccess('Password reset completed', {
+    user: (req) => ({ id: typeof req.body?.userId === 'string' ? req.body.userId : undefined }),
+  }),
   resetPasswordController,
 );
 
@@ -160,6 +177,7 @@ router.post(
   middleware.twoFactorSetupLimiter,
   middleware.checkBan,
   requireTwoFactorSetupFinalizationToken,
+  trackOnSuccess('Two-factor setup completed'),
   finalize2FASetup,
 );
 router.post(
@@ -180,20 +198,31 @@ router.post(
   middleware.setTwoFactorTempUser,
   middleware.twoFactorTempLimiter,
   middleware.checkBan,
+  trackOnSuccess('Two-factor sign-in verified', {
+    properties: (req) => ({ method: req.body?.backupCode ? 'backup_code' : 'totp' }),
+  }),
   verify2FAWithTempToken,
 );
-router.post('/2fa/confirm', middleware.requireJwtAuth, twoFactorManagementLimiter, confirm2FA);
+router.post(
+  '/2fa/confirm',
+  middleware.requireJwtAuth,
+  twoFactorManagementLimiter,
+  trackOnSuccess('Two-factor enabled'),
+  confirm2FA,
+);
 router.post(
   '/2fa/disable',
   middleware.requireJwtAuth,
   twoFactorManagementLimiter,
   blockTwoFactorDisableWhenRequired,
+  trackOnSuccess('Two-factor disabled'),
   disable2FA,
 );
 router.post(
   '/2fa/backup/regenerate',
   middleware.requireJwtAuth,
   twoFactorManagementLimiter,
+  trackOnSuccess('Backup codes regenerated'),
   regenerateBackupCodes,
 );
 
@@ -214,6 +243,7 @@ router.post(
   middleware.passkeyLimiter,
   middleware.checkBan,
   authenticatePasskey,
+  trackOnSuccess('Passkey sign-in completed', { properties: unlessTwoFactorPending({}) }),
   setBalanceConfig,
   loginController,
 );
@@ -228,6 +258,7 @@ router.post(
   '/passkey/register/verify',
   middleware.requireJwtAuth,
   middleware.passkeyStepUpLimiter,
+  trackOnSuccess('Passkey registered'),
   registerPasskeyVerify,
 );
 router.patch('/passkey/:passkeyId', middleware.requireJwtAuth, updatePasskey);
@@ -235,6 +266,7 @@ router.delete(
   '/passkey/:passkeyId',
   middleware.requireJwtAuth,
   middleware.passkeyStepUpLimiter,
+  trackOnSuccess('Passkey deleted'),
   removePasskey,
 );
 

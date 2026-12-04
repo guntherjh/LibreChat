@@ -9,6 +9,7 @@ const {
   contentFilterUninspectableResponse,
   getBlockedUninspectableFileField,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { getStrategyFunctions } = require('~/server/services/Files/strategies');
 const { resizeAvatar } = require('~/server/services/Files/images/avatar');
 const { getFileStrategy } = require('~/server/utils/getFileStrategy');
@@ -16,7 +17,7 @@ const { filterFile } = require('~/server/services/Files/process');
 
 const router = express.Router();
 
-router.post('/', async (req, res) => {
+router.post('/', trackOnSuccess('Avatar uploaded'), async (req, res) => {
   try {
     const appConfig = req.config;
     filterFile({ req, file: req.file, image: true, isAvatar: true });

@@ -14,6 +14,7 @@ const {
   skillPermissionsSchema,
 } = require('librechat-data-provider');
 const { createRolePermissionsUpdateHandler } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { hasCapability, requireCapability } = require('~/server/middleware/roles/capabilities');
 const { updateRoleByName, getRoleByName, recordAuditEntry } = require('~/models');
 const { requireJwtAuth } = require('~/server/middleware');
@@ -72,9 +73,12 @@ const permissionConfigs = {
 /**
  * Generic handler for updating permissions
  * @param {string} permissionKey - The key from permissionConfigs
- * @returns {Function} Express route handler
+ * @returns {Function[]} Express route handlers that record the change and apply it
  */
-const createPermissionUpdateHandler = (permissionKey) =>
+const createPermissionUpdateHandler = (permissionKey) => [
+  trackOnSuccess('Role permissions updated', {
+    properties: (req) => ({ role: req.params.roleName, permission_type: permissionKey }),
+  }),
   createRolePermissionsUpdateHandler(
     {
       getRoleByName,
@@ -83,7 +87,8 @@ const createPermissionUpdateHandler = (permissionKey) =>
       auditFailClosed: process.env.AUDIT_LOG_FAIL_CLOSED === 'true',
     },
     permissionConfigs[permissionKey],
-  );
+  ),
+];
 
 /**
  * GET /api/roles/:roleName

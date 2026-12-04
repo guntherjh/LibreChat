@@ -138,7 +138,8 @@ export function startUploadSseStream(res: Response): UploadSseStream {
 
 /**
  * Sends a successful upload response, either as an SSE `event:data` message (when an upload
- * stream is active) or as a plain JSON response.
+ * stream is active) or as a plain JSON response. The result is also kept on
+ * `res.locals.uploadResult` so route middleware can see the outcome in either mode.
  */
 export function sendUploadSuccess<T extends object>(
   res: Response,
@@ -146,6 +147,9 @@ export function sendUploadSuccess<T extends object>(
   message: string,
   result: T,
 ): void {
+  if (res.locals != null) {
+    res.locals.uploadResult = result;
+  }
   if (sseStream) {
     sseStream.sendData({ message, ...result });
     return;

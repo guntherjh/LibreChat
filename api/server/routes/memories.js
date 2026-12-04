@@ -9,6 +9,7 @@ const {
   projectStoredMemories,
   createMemoryManagementHandlers,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   PermissionTypes,
   PermissionBits,
@@ -177,7 +178,11 @@ router.get('/', checkMemoryRead, configMiddleware, async (req, res) => {
  * Body: { key: string, value: string }
  * Returns 201 and { created: true, memory: <createdDoc> } when successful.
  */
-router.post('/', createMemoryMiddleware, async (req, res) => {
+const trackMemoryCreated = trackOnSuccess('Memory created');
+const trackMemoryUpdated = trackOnSuccess('Memory updated');
+const trackMemoryDeleted = trackOnSuccess('Memory deleted');
+
+router.post('/', createMemoryMiddleware, trackMemoryCreated, async (req, res) => {
   const { key, value } = req.body;
   const agentId = getMemoryAgentIdParam(req.body.agentId);
 
@@ -298,12 +303,14 @@ router.patch(
   checkMemoryUpdate,
   validateQueryAgentPartition,
   configMiddleware,
+  trackMemoryUpdated,
   opaqueMemoryHandlers.updateById,
 );
 router.delete(
   '/id/:id',
   checkMemoryDelete,
   validateDeletedAgentPartition,
+  trackMemoryDeleted,
   opaqueMemoryHandlers.deleteById,
 );
 
@@ -313,7 +320,7 @@ router.delete(
  * Body: { key?: string, value: string }
  * Returns 200 and { updated: true, memory: <updatedDoc> } when successful.
  */
-router.patch('/:key', updateMemoryMiddleware, async (req, res) => {
+router.patch('/:key', updateMemoryMiddleware, trackMemoryUpdated, async (req, res) => {
   const { key: urlKey } = req.params;
   const { key: bodyKey, value } = req.body || {};
   const agentId = getMemoryAgentIdParam(req.query.agentId);
@@ -414,6 +421,8 @@ router.patch('/:key', updateMemoryMiddleware, async (req, res) => {
  * Deletes a memory entry for the authenticated user.
  * Returns 200 and { deleted: true } when successful.
  */
+/** Registered ahead of the delete handler; it records the outcome once that handler answers. */
+router.delete('/:key', trackMemoryDeleted);
 router.delete('/:key', checkMemoryDelete, validateDeletedAgentPartition, async (req, res) => {
   const { key } = req.params;
   const agentId = getMemoryAgentIdParam(req.query.agentId);

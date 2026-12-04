@@ -12,6 +12,7 @@ const {
   buildActionOAuthTokenDeleteQueries,
   blockFilteredActionProjection,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   Permissions,
   ResourceType,
@@ -100,6 +101,12 @@ router.post(
     resourceIdParam: 'agent_id',
   }),
   checkAgentCreate,
+  trackOnSuccess('Agent action saved', {
+    properties: (req) => ({
+      new_action: !req.body?.action_id,
+      function_count: Array.isArray(req.body?.functions) ? req.body.functions.length : 0,
+    }),
+  }),
   async (req, res) => {
     try {
       const { agent_id } = req.params;

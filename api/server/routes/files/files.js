@@ -25,6 +25,7 @@ const {
   resolveDownloadPath,
   pipeToResponse,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   isUUID,
   FileSources,
@@ -186,7 +187,13 @@ router.post('/usage', async (req, res) => {
   }
 });
 
-router.delete('/', async (req, res) => {
+const trackFilesDeleted = trackOnSuccess('Files deleted', {
+  properties: (req) => ({
+    file_count: Array.isArray(req.body?.files) ? req.body.files.length : 0,
+  }),
+});
+
+router.delete('/', trackFilesDeleted, async (req, res) => {
   try {
     const sendDeleteResult = (result, successMessage) =>
       res.status(200).json(buildDeleteFilesResponse(result, successMessage));
@@ -955,7 +962,24 @@ const handleFileUpload = async (req, res) => {
   }
 };
 
-router.post('/', handleFileUpload);
+/** SSE uploads answer 200 before processing, so the outcome is read from `uploadResult`. */
+const trackFileUploaded = trackOnSuccess('File uploaded', {
+  properties: (req, _body, res) => {
+    const file = res.locals.uploadResult;
+    if (file == null) {
+      return null;
+    }
+    return {
+      file_type: file.type,
+      file_size_bytes: file.bytes,
+      endpoint: req.body?.endpoint,
+      tool_resource: req.body?.tool_resource,
+      message_attachment: req.body?.message_file === true || req.body?.message_file === 'true',
+    };
+  },
+});
+
+router.post('/', trackFileUploaded, handleFileUpload);
 
 module.exports = router;
 module.exports.handleFileUpload = handleFileUpload;

@@ -27,6 +27,7 @@ const {
   resolveDownloadPath,
   prepareResultToolCallPreviews,
 } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const {
   logger,
   runAsSystem,
@@ -418,6 +419,7 @@ if (allowSharedLinks) {
     forkUserLimiter,
     canAccessSharedLink,
     sharedLinkConfigMiddleware,
+    trackOnSuccess('Shared conversation continued'),
     async (req, res) => {
       try {
         const previewToolCalls = prepareResultToolCallPreviews(req, { getAppConfig });
@@ -633,6 +635,9 @@ router.post(
   requireJwtAuth,
   configMiddleware,
   checkSharedLinksAccess,
+  trackOnSuccess('Shared link created', {
+    properties: (req) => ({ snapshot_files: req.body?.snapshotFiles !== false }),
+  }),
   async (req, res) => {
     try {
       const { targetMessageId, snapshotFiles: requestedSnapshotFiles } = req.body ?? {};
@@ -701,6 +706,7 @@ router.patch(
   requireJwtAuth,
   configMiddleware,
   checkSharedLinksAccess,
+  trackOnSuccess('Shared link updated'),
   async (req, res) => {
     try {
       const { targetMessageId, snapshotFiles: requestedSnapshotFiles } = req.body ?? {};
@@ -763,7 +769,9 @@ router.patch(
   },
 );
 
-router.delete('/:shareId', requireJwtAuth, async (req, res) => {
+const trackLinkDeleted = trackOnSuccess('Shared link deleted');
+
+router.delete('/:shareId', requireJwtAuth, trackLinkDeleted, async (req, res) => {
   try {
     const result = await deleteSharedLinkWithCleanup(req.user.id, req.params.shareId);
 

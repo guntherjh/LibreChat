@@ -1,6 +1,7 @@
 const express = require('express');
 const { logger } = require('@librechat/data-schemas');
 const { generateCheckAccess } = require('@librechat/api');
+const { trackOnSuccess } = require('@librechat/api/pendo');
 const { PermissionTypes, Permissions } = require('librechat-data-provider');
 const {
   updateTagsForConversation,
@@ -49,7 +50,7 @@ router.get('/', async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-router.post('/', async (req, res) => {
+router.post('/', trackOnSuccess('Bookmark created'), async (req, res) => {
   try {
     const tag = await createConversationTag(req.user.id, req.body);
     res.status(200).json(tag);
@@ -65,7 +66,7 @@ router.post('/', async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-router.put('/:tag', async (req, res) => {
+router.put('/:tag', trackOnSuccess('Bookmark updated'), async (req, res) => {
   try {
     const decodedTag = decodeURIComponent(req.params.tag);
     const tag = await updateConversationTag(req.user.id, decodedTag, req.body);
@@ -86,7 +87,7 @@ router.put('/:tag', async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-router.delete('/:tag', async (req, res) => {
+router.delete('/:tag', trackOnSuccess('Bookmark deleted'), async (req, res) => {
   try {
     const decodedTag = decodeURIComponent(req.params.tag);
     const tag = await deleteConversationTag(req.user.id, decodedTag);
@@ -107,7 +108,11 @@ router.delete('/:tag', async (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-router.put('/convo/:conversationId', async (req, res) => {
+const trackBookmarksUpdated = trackOnSuccess('Conversation bookmarks updated', {
+  properties: (req) => ({ tag_count: Array.isArray(req.body?.tags) ? req.body.tags.length : 0 }),
+});
+
+router.put('/convo/:conversationId', trackBookmarksUpdated, async (req, res) => {
   try {
     const conversationTags = await updateTagsForConversation(
       req.user.id,
