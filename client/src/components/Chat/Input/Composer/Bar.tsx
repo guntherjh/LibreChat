@@ -326,7 +326,7 @@ function Bar({
     const menuModes = chipMenuModes(entry.modes);
     const modeMenu = menuModes.length > 0 ? <ChipModes modes={menuModes} /> : null;
     const activate = pinnedInactive ? (
-      <IconButton
+      <IconButton data-novus-id="chat-activate-a-pinned-tool-chip"
         label={localize('com_ui_select_var', { 0: entry.label })}
         size="xs"
         className="-mr-1"

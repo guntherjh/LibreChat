@@ -80,7 +80,7 @@ const UsePromptButton = ({
 
   return (
     <>
-      <Button
+      <Button data-novus-id="prompt-detail-use-prompt-in-chat"
         variant="submit"
         onClick={handleUsePrompt}
         disabled={disabled}

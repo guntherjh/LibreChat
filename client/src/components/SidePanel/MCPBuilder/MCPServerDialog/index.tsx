@@ -118,7 +118,7 @@ export default function MCPServerDialog({
           className="w-11/12 max-w-md"
           description={localize('com_ui_mcp_server_delete_confirm', { 0: server?.serverName })}
           selection={
-            <Button
+            <Button data-novus-id="global-confirm-mcp-server-deletion"
               onClick={handleDelete}
               variant="destructive"
               aria-live="polite"
@@ -212,7 +212,7 @@ export default function MCPServerDialog({
           leftButtons={
             isEditMode ? (
               <div className="flex items-center gap-2">
-                <Button
+                <Button data-novus-id="global-delete-mcp-server"
                   variant="destructive-soft"
                   size="icon"
                   aria-label={localize('com_ui_delete_mcp_server_name', {
@@ -235,7 +235,7 @@ export default function MCPServerDialog({
             ) : null
           }
           buttons={
-            <Button
+            <Button data-novus-id="global-save-mcp-server"
               type="button"
               variant={isEditMode ? 'default' : 'submit'}
               onClick={onSubmit}

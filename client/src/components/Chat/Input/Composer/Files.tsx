@@ -120,7 +120,7 @@ const FileCard = memo(function FileCard({ file, onAttach, onPreview, disabled }:
       </button>
       {canPreview && (
         <span className="absolute inset-e-2 bottom-2">
-          <IconButton
+          <IconButton data-novus-id="chat-preview-a-file-in-the-files-catalog"
             size="xs"
             shape="square"
             label={localize('com_ui_composer_preview_file', { 0: name })}

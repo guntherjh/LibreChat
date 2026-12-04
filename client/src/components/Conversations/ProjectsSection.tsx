@@ -153,7 +153,7 @@ const ProjectChatsInline = memo(function ProjectChatsInline({
         />
       ))}
       {hasMore && (
-        <Button
+        <Button data-novus-id="global-show-all-project-chats"
           type="button"
           variant="quiet"
           size="sm"
@@ -311,7 +311,7 @@ const ProjectItem = memo(
             isDropOver && canDrop && 'ring-border-medium ring-1 ring-inset',
           )}
         >
-          <button
+          <button data-novus-id="global-expand-project-in-sidebar"
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => setExpanded((prev) => !prev)}
@@ -338,7 +338,7 @@ const ProjectItem = memo(
             <TooltipAnchor
               description={localize('com_ui_new_chat_in_project', { name: project.name })}
               render={
-                <a
+                <a data-novus-id="global-start-chat-in-project-from-sidebar"
                   href={projectChatPath}
                   aria-label={localize('com_ui_new_chat_in_project', { name: project.name })}
                   className={rowActionClasses({ visible: isMenuOpen })}
@@ -453,7 +453,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
         /* `section-action` owns the quiet-secondary-until-hovered treatment these
          *  entries share with the section's other controls; only the row shape is
          *  the caller's. */
-        <Button
+        <Button data-novus-id="global-create-project-from-sidebar"
           type="button"
           variant="section-action"
           size="sm"
@@ -479,7 +479,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
         ))}
         {hasMore && (
           <li className="list-none">
-            <Button
+            <Button data-novus-id="global-open-all-projects-from-list"
               type="button"
               variant="section-action"
               size="xs"
@@ -501,7 +501,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
   return (
     <div className="flex flex-col px-3 pt-3 text-sm">
       <div className="flex h-8 w-full items-center pe-1">
-        <button
+        <button data-novus-id="global-toggle-projects-section"
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           className={cn(buttonVariants({ variant: 'section-header' }), 'group min-w-0 flex-1')}
@@ -519,7 +519,7 @@ const ProjectsSection = ({ toggleNav, isAuthenticated }: ProjectsSectionProps) =
         <TooltipAnchor
           description={localize('com_ui_all_projects')}
           render={
-            <button
+            <button data-novus-id="global-open-all-projects-from-sidebar-header"
               type="button"
               aria-label={localize('com_ui_all_projects')}
               className={iconButtonClassName}

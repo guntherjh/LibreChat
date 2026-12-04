@@ -276,7 +276,7 @@ const PresetItems: FC<{
                                 : localize('com_ui_pin')
                             }
                             render={
-                              <Button
+                              <Button data-novus-id="chat-set-default-preset"
                                 variant="ghost"
                                 shape="round"
                                 className="text-text-tertiary hover:text-text-primary focus:text-text-primary m-0 h-full p-2"
@@ -296,7 +296,7 @@ const PresetItems: FC<{
                             description={localize('com_ui_edit')}
                             aria-label={localize('com_ui_edit')}
                             render={
-                              <Button
+                              <Button data-novus-id="chat-edit-a-preset"
                                 variant="ghost"
                                 shape="round"
                                 className="text-text-tertiary focus:text-text-primary m-0 h-full p-2"
@@ -316,7 +316,7 @@ const PresetItems: FC<{
                             description={localize('com_ui_delete')}
                             aria-label={localize('com_ui_delete')}
                             render={
-                              <Button
+                              <Button data-novus-id="chat-delete-a-preset"
                                 variant="ghost"
                                 shape="round"
                                 className="text-text-tertiary focus:text-text-primary m-0 h-full p-2"

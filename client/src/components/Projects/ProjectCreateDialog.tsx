@@ -108,7 +108,7 @@ export default function ProjectCreateDialog({
               <Label htmlFor={`${formId}-name`} className="text-sm font-medium">
                 {localize('com_ui_project_name')}
               </Label>
-              <Input
+              <Input data-novus-id="global-enter-new-project-name"
                 id={`${formId}-name`}
                 ref={inputRef}
                 value={name}
@@ -125,7 +125,7 @@ export default function ProjectCreateDialog({
                   {localize('com_ui_optional')}
                 </span>
               </Label>
-              <Textarea
+              <Textarea data-novus-id="global-enter-new-project-description"
                 id={`${formId}-description`}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -137,7 +137,7 @@ export default function ProjectCreateDialog({
           </form>
         }
         buttons={
-          <Button
+          <Button data-novus-id="global-submit-new-project"
             type="submit"
             form={formId}
             variant="submit"

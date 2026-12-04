@@ -467,7 +467,7 @@ export default function GenericGrantAccessDialog({
               />
             )}
           </div>
-          <Button
+          <Button data-novus-id="global-save-access-permissions"
             variant="submit"
             onClick={handleSave}
             disabled={

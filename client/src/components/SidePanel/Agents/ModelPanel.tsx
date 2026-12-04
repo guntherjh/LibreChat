@@ -299,7 +299,7 @@ export default function ModelPanel({
         </div>
       )}
       {/* Reset Parameters Button */}
-      <Button
+      <Button data-novus-id="global-reset-agent-model-parameters"
         variant="outline"
         onClick={handleResetParameters}
         className="text-text-secondary hover:bg-surface-secondary mt-2 h-9 w-full rounded-xl font-medium"

@@ -143,7 +143,7 @@ function FeedbackButtons({
           <TooltipAnchor
             description={localize('com_ui_feedback_positive')}
             render={
-              <Button
+              <Button data-novus-id="chat-rate-response-positively"
                 variant={isLast ? 'message-hover' : 'message-hover-reveal'}
                 data-hover-active={feedback?.rating === 'thumbsUp' || undefined}
                 onClick={handleThumbsUpClick}
@@ -182,7 +182,7 @@ function FeedbackButtons({
           <TooltipAnchor
             description={localize('com_ui_feedback_negative')}
             render={
-              <Button
+              <Button data-novus-id="chat-rate-response-negatively"
                 variant={isLast ? 'message-hover' : 'message-hover-reveal'}
                 data-hover-active={feedback?.rating === 'thumbsDown' || undefined}
                 onClick={handleThumbsDownClick}
@@ -312,7 +312,7 @@ function Feedback({ isLast = false, handleFeedback, feedback: initialFeedback }:
           <OGDialogTitle className="text-lg leading-6 font-semibold">
             {localize('com_ui_feedback_more_information')}
           </OGDialogTitle>
-          <Textarea
+          <Textarea data-novus-id="chat-write-feedback-details"
             variant="note"
             value={feedback?.text || ''}
             onChange={handleTextChange}
@@ -321,10 +321,10 @@ function Feedback({ isLast = false, handleFeedback, feedback: initialFeedback }:
             maxLength={500}
           />
           <div className="mt-4 flex items-end justify-end gap-2">
-            <Button variant="destructive" onClick={handleDialogClear}>
+            <Button data-novus-id="chat-delete-feedback" variant="destructive" onClick={handleDialogClear}>
               {localize('com_ui_delete')}
             </Button>
-            <Button variant="submit" onClick={handleDialogSave} disabled={!feedback?.text?.trim()}>
+            <Button data-novus-id="chat-save-feedback-details" variant="submit" onClick={handleDialogSave} disabled={!feedback?.text?.trim()}>
               {localize('com_ui_save')}
             </Button>
           </div>

@@ -279,7 +279,7 @@ export default function UploadSkillDialog({ isOpen, setIsOpen }: UploadSkillDial
             </div>
           </div>
 
-          <input
+          <input data-novus-id="global-select-skill-archive-file"
             ref={fileInputRef}
             type="file"
             accept=".zip,.skill,.md"

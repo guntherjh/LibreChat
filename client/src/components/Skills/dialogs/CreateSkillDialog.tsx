@@ -256,10 +256,10 @@ export default function CreateSkillDialog({
 
           {/* Actions */}
           <div className="flex shrink-0 items-center justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={handleClose}>
+            <Button data-novus-id="global-cancel-skill-dialog" type="button" variant="outline" onClick={handleClose}>
               {localize('com_ui_cancel')}
             </Button>
-            <Button
+            <Button data-novus-id="global-submit-skill-from-dialog"
               type="submit"
               variant="submit"
               disabled={submitDisabled}

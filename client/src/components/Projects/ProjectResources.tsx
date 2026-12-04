@@ -517,7 +517,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
                 )}
                 {item.status === 'failed' && (
                   <>
-                    <Button
+                    <Button data-novus-id="project-workspace-retry-project-file-upload"
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -526,7 +526,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
                     >
                       {localize('com_ui_retry')}
                     </Button>
-                    <Button
+                    <Button data-novus-id="project-workspace-dismiss-failed-project-upload"
                       type="button"
                       variant="ghost"
                       size="icon"
@@ -566,7 +566,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
                 >
                   {statusLabel(localize, file.availability)}
                 </span>
-                <Button
+                <Button data-novus-id="project-workspace-remove-a-project-file"
                   type="button"
                   variant="ghost"
                   size="icon"
@@ -653,7 +653,7 @@ export default function ProjectResources({ project }: ProjectResourcesProps) {
               </Alert>
             )}
             {!isFilesLoading && !isFilesError && hasNextPage && (
-              <Button
+              <Button data-novus-id="project-workspace-load-more-project-files"
                 type="button"
                 variant="outline"
                 className="mt-3 w-full"

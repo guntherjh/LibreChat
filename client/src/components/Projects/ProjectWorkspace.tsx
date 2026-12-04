@@ -274,7 +274,7 @@ export default function ProjectWorkspace() {
             }
           />
         </div>
-        <Button
+        <Button data-novus-id="project-workspace-edit-project-instructions"
           ref={instructionsButtonRef}
           type="button"
           variant="ghost"
@@ -441,7 +441,7 @@ export default function ProjectWorkspace() {
       <header className="border-border-light bg-surface-primary-alt sticky top-0 z-10 border-b">
         <div className="flex h-14 w-full items-center gap-2 px-4 md:px-6">
           {isSmallScreen ? <OpenSidebar className="size-9 shrink-0" /> : null}
-          <Button
+          <Button data-novus-id="project-workspace-return-to-all-projects"
             type="button"
             variant="section-action"
             size="sm"
@@ -451,7 +451,7 @@ export default function ProjectWorkspace() {
             <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
             {localize('com_ui_all_projects')}
           </Button>
-          <Button
+          <Button data-novus-id="project-workspace-start-chat-in-project"
             type="button"
             size="sm"
             shape="round"

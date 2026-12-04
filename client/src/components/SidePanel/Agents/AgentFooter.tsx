@@ -125,7 +125,7 @@ export default function AgentFooter({
                 <TooltipAnchor
                   description={localize('com_ui_remote_access')}
                   render={
-                    <Button
+                    <Button data-novus-id="global-grant-remote-agent-access"
                       variant="outline"
                       size="dense"
                       type="button"

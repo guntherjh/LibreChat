@@ -399,7 +399,7 @@ export default function ToolApproval({
           const Icon = DECISION_ICON[decision];
           const pressed = active === decision && (decision !== 'approve' || !allowAlways);
           return (
-            <Button
+            <Button data-novus-id="chat-choose-a-tool-approval-decision"
               key={decision}
               size="sm"
               variant={pressed ? 'default' : 'outline'}

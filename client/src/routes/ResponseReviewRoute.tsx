@@ -42,7 +42,7 @@ function OwnedReview({
       {(readError || policyError) && (
         <div className="space-y-3" role="alert">
           <p>{localize('com_ui_response_review_unavailable')}</p>
-          <Button
+          <Button data-novus-id="response-review-retry-loading-response-review"
             onClick={retry}
             disabled={query.isFetching || config.isFetching || (requiresTerms && terms.isFetching)}
           >

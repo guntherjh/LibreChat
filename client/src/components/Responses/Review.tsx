@@ -158,7 +158,7 @@ function Decision({ review, userId, tenantId, refresh }: ReviewProps) {
           </pre>
           {submitted && <p role="status">{localize('com_ui_response_review_decision_queued')}</p>}
           {!submitted && (
-            <Button
+            <Button data-novus-id="response-review-resubmit-saved-review-decision"
               disabled={!available || mutation.isLoading || saved.actionId !== action?.actionId}
               onClick={() => void submit(saved).catch(() => {})}
             >

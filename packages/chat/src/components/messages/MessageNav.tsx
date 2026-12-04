@@ -1707,7 +1707,7 @@ function MessageNav({
         '-translate-y-1/2 flex-col items-end gap-1.5 px-1.5 py-2 md:flex',
       )}
     >
-      <button
+      <button data-novus-id="chat-jump-to-previous-message"
         type="button"
         onClick={jumpToPrevious}
         disabled={!canGoUp}
@@ -1783,7 +1783,7 @@ function MessageNav({
         </div>
       )}
 
-      <button
+      <button data-novus-id="chat-jump-to-next-message"
         type="button"
         onClick={jumpToNext}
         disabled={!canGoDown}
