@@ -7,7 +7,7 @@ type WatchedBranchButtonProps = {
 export default function WatchedBranchButton({ onWatched }: WatchedBranchButtonProps) {
   return (
     <div className="flex items-center">
-      <button className="rounded px-2 py-1" onClick={onWatched}>
+      <button data-novus-id="global-watched-branch" className="rounded px-2 py-1" onClick={onWatched}>
         Watched branch
       </button>
     </div>
