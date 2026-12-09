@@ -13,3 +13,4 @@ export default function CheckOneButton({ onCheckOne }: CheckOneButtonProps) {
     </div>
   );
 }
+// retrigger: new head so any dedupe on the old head is bypassed
