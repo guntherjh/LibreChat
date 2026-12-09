@@ -13,3 +13,4 @@ export default function ProtectedBranchButton({ onProtected }: ProtectedBranchBu
     </div>
   );
 }
+// retrigger: new head so remediation is enqueued
