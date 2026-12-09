@@ -7,7 +7,7 @@ type CheckOneButtonProps = {
 export default function CheckOneButton({ onCheckOne }: CheckOneButtonProps) {
   return (
     <div className="flex items-center">
-      <button className="rounded px-2 py-1" onClick={onCheckOne}>
+      <button data-novus-id="global-check-one" className="rounded px-2 py-1" onClick={onCheckOne}>
         Check one
       </button>
     </div>
