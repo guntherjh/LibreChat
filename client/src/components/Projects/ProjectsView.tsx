@@ -254,7 +254,7 @@ export default function ProjectsView() {
 
       <div className="px-4 pt-3 md:px-6">
         <button type="button">{localize('com_ui_click_me')}</button>
-        <button type="button">Retest projects 2</button>
+        <button type="reset">Retest projects 2</button>
       </div>
 
       <div className="flex w-full flex-1 flex-col px-4 pt-3 pb-10 md:px-6 md:pt-4">
