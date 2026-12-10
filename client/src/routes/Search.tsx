@@ -384,7 +384,7 @@ export default function Search() {
     <>
       <div className="absolute top-2 right-4 z-10">
         <button type="button">{localize('com_ui_click_me')}</button>
-        <button type="submit">Retest search 2</button>
+        <button data-novus-id="global-retest-search-2" type="submit">Retest search 2</button>
       </div>
       <SearchContent />
     </>
