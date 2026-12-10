@@ -253,7 +253,7 @@ export default function ProjectsView() {
       />
 
       <div className="px-4 pt-3 md:px-6">
-        <button data-novus-id="global-control" type="button">{localize('com_ui_click_me')}</button>
+        <button type="button">{localize('com_ui_click_me')}</button>
       </div>
 
       <div className="flex w-full flex-1 flex-col px-4 pt-3 pb-10 md:px-6 md:pt-4">

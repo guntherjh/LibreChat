@@ -383,7 +383,7 @@ export default function Search() {
   return (
     <>
       <div className="absolute top-2 right-4 z-10">
-        <button data-novus-id="global-control-2" type="button">{localize('com_ui_click_me')}</button>
+        <button type="button">{localize('com_ui_click_me')}</button>
       </div>
       <SearchContent />
     </>
