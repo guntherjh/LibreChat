@@ -384,6 +384,7 @@ export default function Search() {
     <>
       <div className="absolute top-2 right-4 z-10">
         <button type="button">{localize('com_ui_click_me')}</button>
+        <button type="button">Retest search</button>
       </div>
       <SearchContent />
     </>
