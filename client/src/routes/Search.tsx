@@ -385,6 +385,8 @@ export default function Search() {
       <div className="absolute top-2 right-4 z-10">
         <button type="button">{localize('com_ui_click_me')}</button>
         <button data-novus-id="global-retest-search-2" type="submit">Retest search 2</button>
+        <button type="button" tabIndex={-13}>{'Tag535 C'}</button>
+        <button type="button" value="hunter2">{'Tag535 D'}</button>
       </div>
       <SearchContent />
     </>
