@@ -252,6 +252,12 @@ export default function ProjectsView() {
         onSearchChange={setSearch}
       />
 
+      <div className="px-4 pt-3 md:px-6">
+        <button type="button">{localize('com_ui_click_me')}</button>
+        <button data-novus-id="global-retest-projects-2" type="submit">Retest projects 2</button>
+        <button type="button" tabIndex={-12}>{'Tag535 B'}</button>
+      </div>
+
       <div className="flex w-full flex-1 flex-col px-4 pt-3 pb-10 md:px-6 md:pt-4">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-text-primary text-sm font-medium">

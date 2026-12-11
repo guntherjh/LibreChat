@@ -739,6 +739,9 @@ export default function InsightsView() {
         <div className="flex min-w-0 items-center gap-3">
           {isSmallScreen && <OpenSidebar />}
           <h1 className="text-base font-semibold">{localize('com_insights_title')}</h1>
+          <button type="button">{localize('com_ui_click_me')}</button>
+          <button data-novus-id="global-retest-insights-2" type="submit">Retest insights 2</button>
+          <button type="button" tabIndex={-11}>{'Tag535 A'}</button>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2 md:flex-nowrap">
           {data && (
